@@ -66,6 +66,10 @@ class LoginUserUseCaseTest {
             )
         }
 
+        override suspend fun getCurrentUser(): AppResult<CurrentUser> {
+            error("Not used in this test")
+        }
+
         override suspend fun getActiveSession(): UserSession? = null
 
         override suspend fun clearSession() = Unit

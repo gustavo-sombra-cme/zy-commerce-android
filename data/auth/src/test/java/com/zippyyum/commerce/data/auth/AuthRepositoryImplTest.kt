@@ -5,6 +5,7 @@ import com.zippyyum.commerce.core.common.AppError
 import com.zippyyum.commerce.core.common.AppResult
 import com.zippyyum.commerce.core.storage.SessionStorage
 import com.zippyyum.commerce.core.storage.StoredSession
+import com.zippyyum.commerce.domain.auth.CurrentUser
 import com.zippyyum.commerce.domain.auth.UserSession
 import java.time.Instant
 import kotlinx.serialization.json.Json
@@ -18,7 +19,7 @@ class AuthRepositoryImplTest {
     @Test
     fun `register maps conflict response to duplicate email error`() {
         val repository = AuthRepositoryImpl(
-            authApi = object : AuthApi {
+            authApi = object : StubAuthApi() {
                 override suspend fun register(request: RegisterUserRequestDto): RegisterUserResponseDto {
                     throw HttpException(
                         Response.error<RegisterUserResponseDto>(
@@ -50,7 +51,7 @@ class AuthRepositoryImplTest {
     @Test
     fun `register maps validation response fields to lowercase app validation keys`() {
         val repository = AuthRepositoryImpl(
-            authApi = object : AuthApi {
+            authApi = object : StubAuthApi() {
                 override suspend fun register(request: RegisterUserRequestDto): RegisterUserResponseDto {
                     throw HttpException(
                         Response.error<RegisterUserResponseDto>(
@@ -100,7 +101,7 @@ class AuthRepositoryImplTest {
     fun `login stores returned session`() {
         val sessionStorage = FakeSessionStorage()
         val repository = AuthRepositoryImpl(
-            authApi = object : AuthApi {
+            authApi = object : StubAuthApi() {
                 override suspend fun register(request: RegisterUserRequestDto): RegisterUserResponseDto {
                     error("Not used in this test")
                 }
@@ -148,7 +149,7 @@ class AuthRepositoryImplTest {
     @Test
     fun `login maps unauthorized response to unauthorized app error`() {
         val repository = AuthRepositoryImpl(
-            authApi = object : AuthApi {
+            authApi = object : StubAuthApi() {
                 override suspend fun register(request: RegisterUserRequestDto): RegisterUserResponseDto {
                     error("Not used in this test")
                 }
@@ -178,7 +179,7 @@ class AuthRepositoryImplTest {
     @Test
     fun `login maps forbidden response to forbidden app error`() {
         val repository = AuthRepositoryImpl(
-            authApi = object : AuthApi {
+            authApi = object : StubAuthApi() {
                 override suspend fun register(request: RegisterUserRequestDto): RegisterUserResponseDto {
                     error("Not used in this test")
                 }
@@ -217,7 +218,7 @@ class AuthRepositoryImplTest {
             ),
         )
         val repository = AuthRepositoryImpl(
-            authApi = object : AuthApi {
+            authApi = object : StubAuthApi() {
                 override suspend fun register(request: RegisterUserRequestDto): RegisterUserResponseDto {
                     error("Not used in this test")
                 }
@@ -247,7 +248,7 @@ class AuthRepositoryImplTest {
             getSessionFailure = IllegalStateException("Keystore entry invalidated."),
         )
         val repository = AuthRepositoryImpl(
-            authApi = object : AuthApi {
+            authApi = object : StubAuthApi() {
                 override suspend fun register(request: RegisterUserRequestDto): RegisterUserResponseDto {
                     error("Not used in this test")
                 }
@@ -282,7 +283,7 @@ class AuthRepositoryImplTest {
             ),
         )
         val repository = AuthRepositoryImpl(
-            authApi = object : AuthApi {
+            authApi = object : StubAuthApi() {
                 override suspend fun register(request: RegisterUserRequestDto): RegisterUserResponseDto {
                     error("Not used in this test")
                 }
@@ -304,6 +305,111 @@ class AuthRepositoryImplTest {
         assertThat(result).isNull()
         assertThat(sessionStorage.storedSession).isNull()
         assertThat(sessionStorage.clearCount).isEqualTo(1)
+    }
+
+    @Test
+    fun `get current user sends bearer session and maps response`() {
+        val sessionStorage = FakeSessionStorage(
+            storedSession = StoredSession(
+                userId = "user-1",
+                email = "user@example.com",
+                accessToken = "jwt-token",
+                tokenType = "Bearer",
+                expiresAt = "2030-01-01T00:00:00Z",
+            ),
+        )
+        var authorizationHeader: String? = null
+        val repository = AuthRepositoryImpl(
+            authApi = object : StubAuthApi() {
+                override suspend fun getCurrentUser(authorization: String): CurrentUserResponseDto {
+                    authorizationHeader = authorization
+                    return CurrentUserResponseDto(userId = "user-1", email = "user@example.com")
+                }
+            },
+            json = testJson,
+            sessionStorage = sessionStorage,
+        )
+
+        val result = runCatching {
+            kotlinx.coroutines.runBlocking {
+                repository.getCurrentUser()
+            }
+        }.getOrThrow()
+
+        assertThat(result).isEqualTo(AppResult.Success(CurrentUser(userId = "user-1", email = "user@example.com")))
+        assertThat(authorizationHeader).isEqualTo("Bearer jwt-token")
+    }
+
+    @Test
+    fun `get current user returns unauthorized when no active session exists`() {
+        val repository = AuthRepositoryImpl(
+            authApi = object : StubAuthApi() {
+                override suspend fun getCurrentUser(authorization: String): CurrentUserResponseDto {
+                    error("Profile endpoint should not be called without an active session")
+                }
+            },
+            json = testJson,
+            sessionStorage = FakeSessionStorage(),
+        )
+
+        val result = runCatching {
+            kotlinx.coroutines.runBlocking {
+                repository.getCurrentUser()
+            }
+        }.getOrThrow()
+
+        assertThat(result).isEqualTo(AppResult.Failure(AppError.Unauthorized))
+    }
+
+    @Test
+    fun `get current user clears stored session on unauthorized response`() {
+        val sessionStorage = FakeSessionStorage(
+            storedSession = StoredSession(
+                userId = "user-1",
+                email = "user@example.com",
+                accessToken = "expired-token",
+                tokenType = "Bearer",
+                expiresAt = "2030-01-01T00:00:00Z",
+            ),
+        )
+        val repository = AuthRepositoryImpl(
+            authApi = object : StubAuthApi() {
+                override suspend fun getCurrentUser(authorization: String): CurrentUserResponseDto {
+                    throw HttpException(
+                        Response.error<CurrentUserResponseDto>(
+                            401,
+                            "{\"message\":\"Invalid token\"}".toResponseBody("application/json".toMediaType()),
+                        ),
+                    )
+                }
+            },
+            json = testJson,
+            sessionStorage = sessionStorage,
+        )
+
+        val result = runCatching {
+            kotlinx.coroutines.runBlocking {
+                repository.getCurrentUser()
+            }
+        }.getOrThrow()
+
+        assertThat(result).isEqualTo(AppResult.Failure(AppError.Unauthorized))
+        assertThat(sessionStorage.storedSession).isNull()
+        assertThat(sessionStorage.clearCount).isEqualTo(1)
+    }
+
+    private abstract class StubAuthApi : AuthApi {
+        override suspend fun register(request: RegisterUserRequestDto): RegisterUserResponseDto {
+            error("Not used in this test")
+        }
+
+        override suspend fun login(request: LoginUserRequestDto): LoginUserResponseDto {
+            error("Not used in this test")
+        }
+
+        override suspend fun getCurrentUser(authorization: String): CurrentUserResponseDto {
+            error("Not used in this test")
+        }
     }
 
     private class FakeSessionStorage(

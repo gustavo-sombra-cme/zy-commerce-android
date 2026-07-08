@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.zippyyum.commerce.core.common.AppError
 import com.zippyyum.commerce.core.common.AppResult
 import com.zippyyum.commerce.domain.auth.AuthRepository
+import com.zippyyum.commerce.domain.auth.CurrentUser
 import com.zippyyum.commerce.domain.auth.LoginUserUseCase
 import com.zippyyum.commerce.domain.auth.RegisteredUser
 import com.zippyyum.commerce.domain.auth.UserSession
@@ -130,6 +131,10 @@ class SignInViewModelTest {
         override suspend fun login(email: String, password: String): AppResult<UserSession> {
             this.email = email
             return result
+        }
+
+        override suspend fun getCurrentUser(): AppResult<CurrentUser> {
+            error("Not used in this test")
         }
 
         override suspend fun getActiveSession(): UserSession? = null

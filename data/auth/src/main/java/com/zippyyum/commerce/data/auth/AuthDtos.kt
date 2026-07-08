@@ -31,6 +31,12 @@ data class LoginUserResponseDto(
 )
 
 @Serializable
+data class CurrentUserResponseDto(
+    @SerialName("userId") val userId: String,
+    @SerialName("email") val email: String,
+)
+
+@Serializable
 data class ValidationErrorResponseDto(
     @SerialName("errors") val errors: Map<String, List<String>> = emptyMap(),
 )

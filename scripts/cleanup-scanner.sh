@@ -230,7 +230,16 @@ elif contains_csv "$active_dependency_ids_csv" "ST-03" || contains_csv "$next_de
 fi
 
 if [[ -n "$session_check_reason" ]]; then
-  session_artifact_count="$( (rg -l 'DataStore|accessToken|tokenType|expiresAt|UserSession|Session' core/storage domain/auth data/auth feature/auth --glob '*.kt' --glob '*.kts' 2>/dev/null || true) | wc -l | tr -d ' ')"
+  if command -v rg >/dev/null 2>&1; then
+    session_artifact_count="$( (rg -l 'DataStore|accessToken|tokenType|expiresAt|UserSession|Session' core/storage domain/auth data/auth feature/auth --glob '*.kt' --glob '*.kts' 2>/dev/null || true) | wc -l | tr -d ' ')"
+  else
+    session_artifact_count="$(
+      find core/storage domain/auth data/auth feature/auth \( -name '*.kt' -o -name '*.kts' \) -type f \
+        -exec grep -lE 'DataStore|accessToken|tokenType|expiresAt|UserSession|Session' {} + 2>/dev/null \
+        | wc -l \
+        | tr -d ' '
+    )"
+  fi
   if [[ "$session_artifact_count" -gt 0 ]]; then
     echo "[OK] Session-related auth artifacts detected for $session_check_reason ($session_artifact_count files)"
   else

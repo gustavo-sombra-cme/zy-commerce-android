@@ -8,6 +8,24 @@ Use `.harness/docs/PROGRESS.MD` for the active feature only.
 
 ## Archived History
 
+### 2026-07-08 — ST-05 View current profile
+
+Completed:
+
+- Implemented current-profile retrieval and display for signed-in users, including bearer-authenticated GET /api/auth/users/me, profile UI routing, invalid-session recovery to sign-in, and focused domain/data/feature tests.
+
+Validation:
+
+- `PASS: JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew :domain:auth:test :data:auth:test :feature:auth:test; PASS: ./init.sh; PASS: bash scripts/verify-fast.sh`
+
+Notes:
+
+- Manual backend/emulator smoke was not run; profile behavior is covered by focused tests and standard Gradle verification.
+
+Next feature:
+
+- ST-06 Browse product catalog
+
 ### 2026-06-30 — Harness Follow-up Cleanup
 
 Completed:

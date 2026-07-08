@@ -2,7 +2,7 @@
   "project": "zy-commerce-android",
   "artifact": "feature_list",
   "version": 1,
-  "last_updated": "2026-06-29",
+  "last_updated": "2026-07-08",
   "source_documents": [
     "requirements/mvp_requirements_ecommerce.md",
     "requirements/ecommerce-android-plan.md",
@@ -199,7 +199,7 @@
       "id": "ST-05",
       "name": "View current profile",
       "epic": "Authentication",
-      "status": "planned",
+      "status": "done",
       "priority": "medium",
       "estimate": {
         "story_points_without_ai": 3,
@@ -218,7 +218,17 @@
         "Signed-in user can open profile screen",
         "Profile shows user id and email",
         "Invalid session redirects user safely to sign-in"
-      ]
+      ],
+      "implementation": {
+        "completed_on": "2026-07-08",
+        "summary": "Implemented current-profile retrieval and display for signed-in users, including bearer-authenticated GET /api/auth/users/me, profile UI routing, invalid-session recovery to sign-in, and focused domain/data/feature tests.",
+        "verification": [
+          "PASS: JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew :domain:auth:test :data:auth:test :feature:auth:test; PASS: ./init.sh; PASS: bash scripts/verify-fast.sh"
+        ],
+        "notes": [
+          "Manual backend/emulator smoke was not run; profile behavior is covered by focused tests and standard Gradle verification."
+        ]
+      }
     },
     {
       "id": "ST-06",

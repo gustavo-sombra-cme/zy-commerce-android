@@ -2,6 +2,7 @@ package com.zippyyum.commerce.feature.auth
 
 import com.zippyyum.commerce.domain.auth.AuthRepository
 import com.zippyyum.commerce.domain.auth.GetActiveSessionUseCase
+import com.zippyyum.commerce.domain.auth.GetCurrentUserUseCase
 import com.zippyyum.commerce.domain.auth.LoginUserUseCase
 import com.zippyyum.commerce.domain.auth.RegisterUserUseCase
 import dagger.Module
@@ -21,4 +22,8 @@ object AuthDomainModule {
     @Provides
     fun provideGetActiveSessionUseCase(authRepository: AuthRepository): GetActiveSessionUseCase =
         GetActiveSessionUseCase(authRepository)
+
+    @Provides
+    fun provideGetCurrentUserUseCase(authRepository: AuthRepository): GetCurrentUserUseCase =
+        GetCurrentUserUseCase(authRepository)
 }

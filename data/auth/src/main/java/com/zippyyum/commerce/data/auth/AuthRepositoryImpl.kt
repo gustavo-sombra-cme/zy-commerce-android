@@ -4,6 +4,7 @@ import com.zippyyum.commerce.core.common.AppError
 import com.zippyyum.commerce.core.common.AppResult
 import com.zippyyum.commerce.core.storage.SessionStorage
 import com.zippyyum.commerce.domain.auth.AuthRepository
+import com.zippyyum.commerce.domain.auth.CurrentUser
 import com.zippyyum.commerce.domain.auth.RegisteredUser
 import com.zippyyum.commerce.domain.auth.UserSession
 import java.io.IOException
@@ -38,6 +39,26 @@ class AuthRepositoryImpl @Inject constructor(
         AppResult.Failure(exception.toAppError())
     } catch (exception: RuntimeException) {
         AppResult.Failure(AppError.Unknown(exception.message))
+    }
+
+    override suspend fun getCurrentUser(): AppResult<CurrentUser> {
+        val session = getActiveSession() ?: return AppResult.Failure(AppError.Unauthorized)
+
+        return try {
+            AppResult.Success(
+                authApi.getCurrentUser("${session.tokenType} ${session.accessToken}").toDomain(),
+            )
+        } catch (_: IOException) {
+            AppResult.Failure(AppError.NetworkUnavailable)
+        } catch (exception: HttpException) {
+            val error = exception.toAppError()
+            if (error == AppError.Unauthorized) {
+                sessionStorage.clearSession()
+            }
+            AppResult.Failure(error)
+        } catch (exception: RuntimeException) {
+            AppResult.Failure(AppError.Unknown(exception.message))
+        }
     }
 
     override suspend fun getActiveSession(): UserSession? {

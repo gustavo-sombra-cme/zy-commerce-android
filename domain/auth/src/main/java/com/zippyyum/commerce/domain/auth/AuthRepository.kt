@@ -7,6 +7,8 @@ interface AuthRepository {
 
     suspend fun login(email: String, password: String): AppResult<UserSession>
 
+    suspend fun getCurrentUser(): AppResult<CurrentUser>
+
     suspend fun getActiveSession(): UserSession?
 
     suspend fun clearSession()
