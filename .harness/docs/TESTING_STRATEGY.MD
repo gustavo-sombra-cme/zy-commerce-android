@@ -73,7 +73,11 @@ For the current MVP backlog:
 - Catalog stories should prioritize repository integration, paging/search/filter state, cache behavior, empty/error states, and UI list behavior.
 - Product-admin stories should prioritize form validation, protected-action handling, create/update/deactivate repository behavior, and confirmation flows.
 
-A story can be complete without every test level when the missing level is not relevant yet, but the gap must be recorded in `feature_list.json` or the active feature notes in `.harness/docs/PROGRESS.MD`. When the story is done, use the Evaluator-approved `scripts/close-cycle.sh` path so durable evidence and history are updated consistently.
+A story can be complete without every test level when the missing level is not
+relevant yet, but the gap must be recorded in active cycle state and then in
+structured completion evidence. When the story is done, use the
+Evaluator-approved `scripts/close-cycle.sh` path so feature evidence, cycle
+state, and generated continuity views are updated consistently.
 
 ## Regression Pack
 

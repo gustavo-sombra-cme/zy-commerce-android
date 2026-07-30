@@ -2,9 +2,11 @@
 
 ## Purpose
 
-This document provides a concise quality snapshot for the current Android repository state. It complements `evaluator-rubric.md` and `feature_list.json`.
+This document provides a concise quality snapshot for the current Android
+repository state. It complements `evaluator-rubric.md`, `feature_list.json`,
+and `.harness/cycle_state.json`.
 
-Last updated: 2026-06-30
+Last updated: 2026-07-29
 
 ## Scoring Summary
 
@@ -30,7 +32,10 @@ Current overall grade: **B+**
 - `AGENTS.MD` defines startup, scope, and definition of done
 - `.harness/harness_manifest.json` is the canonical required-file inventory consumed by verification, cleanup, benchmark, and closure scripts
 - `feature_list.json` contains durable feature status and verification evidence
-- `.harness/docs/PROGRESS.MD`, `HISTORY.MD`, and `SESSION_HANDOFF.MD` support continuity
+- `.harness/cycle_state.json` owns active workflow state; generated Progress
+  and Handoff views provide concise continuity
+- `.harness/docs/HISTORY.MD` records harness decisions without duplicating
+  feature evidence
 - `.harness/docs/FEATURE_CONTRACT_TEMPLATE.MD` supports durable contracts for high-risk multi-agent work
 - `evaluator-rubric.md` and this document provide explicit evaluation artifacts
 
@@ -40,6 +45,7 @@ Current overall grade: **B+**
 - `ST-02` duplicate-email registration handling is implemented
 - `ST-03` Sign in is implemented with secure persisted session restore through the splash flow
 - `ST-04` Show sign-in failure clearly is implemented for invalid credentials and inactive accounts
+- `ST-05` View current profile is implemented with invalid-session recovery
 - auth repository, DTO mapping, ViewModel behavior, login error normalization, and session-restore handling have targeted tests
 
 ### Verification Surface
@@ -52,7 +58,7 @@ Current overall grade: **B+**
 ## Current Gaps
 
 - manual backend/emulator smoke testing has not been rerun for sign-in, session restoration, invalid credentials, or inactive-account flows
-- `ST-05` View current profile is the next planned auth feature
+- `ST-06` Browse product catalog is the next dependency-eligible feature
 - catalog and product-admin modules are largely placeholder surfaces
 - runtime-aware cleanup remains selective; emulator smoke, invalid-token recovery, and broader backend contract replay are still future work
 - there is no automated emulator smoke or end-to-end Android UI regression path yet
@@ -66,4 +72,7 @@ Current overall grade: **B+**
 
 ## Snapshot Note
 
-This is a dated quality snapshot, not the canonical feature-state source. Use `feature_list.json` for current story status and revise this document after major feature, reliability, or runtime-verification changes.
+This is a dated quality snapshot, not a state source. Use `feature_list.json`
+for current story status/evidence and `.harness/cycle_state.json` for active
+workflow state. Revise this document after major feature, reliability, or
+runtime-verification changes.

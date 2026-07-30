@@ -1,176 +1,98 @@
 # AGENTS.MD — ZY-Commerce Android
 
-This repository is being prepared for long-running AI-assisted Android development. The goal is not to maximize short-term code output. The goal is to leave the repository in a state where the next session can continue safely, with minimal guessing, and without relying on chat history.
+## Function
 
-If any rule here conflicts with `docs/PRODUCT.MD`, `docs/ARCHITECTURE.MD`, `requirements/mvp_requirements_ecommerce.md`, or `requirements/ecommerce-android-plan.md`, prefer those files and update this file when the operating rules need to change.
+This file only routes context and preserves repository-wide gates. Role
+responsibilities, checklists, and output formats belong in the current role
+prompt. Detailed technical rules belong in their authoritative documents.
 
-## Startup Workflow
+`.harness/harness_manifest.json` inventories files for machine checks; it is
+not a list of files to load into context.
 
-Before writing code, complete these steps in order:
+## Repository Gates
 
-1. Confirm the working directory with `pwd`.
-2. Read this file completely.
-3. Read `docs/PRODUCT.MD`.
-4. Read `docs/ARCHITECTURE.MD`.
-5. Read `docs/RELIABILITY.MD`.
-6. Read `feature_list.json`.
-7. Read `.harness/docs/PROGRESS.MD` for the current active feature or harness task.
-8. Read `.harness/docs/SETUP.MD` for the current bootstrap path.
-9. Read `.harness/docs/TESTING_STRATEGY.MD` for testing coverage expectations.
-10. Read `.harness/docs/VERIFICATION.MD` for the current verification path and evidence expectations.
-11. Read `.harness/docs/BACKEND_LOCAL.MD` when backend-dependent behavior or smoke checks are relevant.
-12. Read `requirements/ecommerce-android-plan.md` if feature scope, dependencies, or sprint order are unclear.
-13. Review recent commits with `git log --oneline -5`.
-14. Run the standard project verification path if it exists.
+- Work on one eligible feature or harness task at a time.
+- Respect dependencies, sprint order, approved scope, and unrelated user work.
+- Never infer a workflow phase or human approval from runtime-file presence.
+- Stop on material disagreement between durable state, runtime artifacts,
+  source documents, and the worktree.
+- Completion requires current evidence, Evaluator pass, explicit human
+  approval, approved closure, and a restartable repository.
 
-If the baseline is already failing, repair that first before adding new scope.
+## Startup Router
 
-## Harness Map
+1. Confirm the repository root and read this file.
+2. Inspect `git status --short` and `git log --oneline -5`.
+3. Treat the user's request as the requested phase; validate it against durable
+   state, required upstream artifacts, and explicit approvals.
+4. For feature work or resumption, read:
+   - `.harness/docs/SESSION_HANDOFF.MD`
+   - `.harness/docs/PROGRESS.MD`
+   - `.harness/cycle_state.json`
+   - only the selected feature and dependency records, preferably through
+     `ruby scripts/harness-context.rb feature <ID>`
+5. Read only the validated phase row below. Do not read other role prompts.
+6. Before modifying files, run `bash scripts/verify-fast.sh` and reconcile the
+   selected feature, dependencies, continuity files, runtime outputs, and
+   worktree. Treat warnings or disagreement as blocking.
 
-Use the harness files by question, not by habit:
+A requested later phase does not bypass its prerequisites. If phase or
+approval state is unclear, do not guess.
 
-- Product intent or feature meaning: `docs/PRODUCT.MD`
-- Architecture boundaries or stack rules: `docs/ARCHITECTURE.MD`
-- Reliability, clean-state, benchmark, or lifecycle checks: `docs/RELIABILITY.MD`
-- Planned or completed feature state and verification evidence: `feature_list.json`
-- Bootstrap steps and local tooling: `.harness/docs/SETUP.MD`
-- Backend startup and Android connection rules: `.harness/docs/BACKEND_LOCAL.MD`
-- Test coverage expectations: `.harness/docs/TESTING_STRATEGY.MD`
-- Verification commands and evidence format: `.harness/docs/VERIFICATION.MD`
-- Durable project or harness decisions: `.harness/docs/DECISIONS.MD`
-- Active feature only: `.harness/docs/PROGRESS.MD`
-- Completed feature or harness history: `.harness/docs/HISTORY.MD`
-- Next-session restart note only: `.harness/docs/SESSION_HANDOFF.MD`
-- Multi-agent operating flow: `.harness/docs/AGENT_WORKFLOW.MD`
-- Role prompts: `.harness/agents/`
+## Phase Routes
 
-Keep ownership sharp:
+| Phase | Required context | Add only when triggered |
+|---|---|---|
+| Planner | `.harness/agents/PLANNER.MD`; selected feature and dependencies; relevant code/module names | Product/story source when scope is unclear; architecture when making a technical choice; backend material when integration affects scope; testing/verification for non-standard proof. Define required evidence categories before approval. |
+| Implementer | `.harness/agents/IMPLEMENTER.MD`; approved plan or active contract; selected feature; affected source and nearby tests | Relevant architecture sections; testing strategy before changing tests; verification guide before running or recording checks; setup/backend guide on environment or integration need |
+| Reviewer | `.harness/agents/REVIEWER.MD`; approved plan; Implementer output; selected criteria; exact diff and changed files | Architecture, testing, reliability, security, product, or backend sections touched by the diff |
+| Evaluator | `.harness/agents/EVALUATOR.MD`; approved upstream outputs; active contract; selected feature; progress; exact diff; rubric; verification guide | Relevant testing and reliability sections; setup/backend material required by a check; closure files only after pass and human approval |
+| Harness maintenance | Workflow, manifest, cycle schema, affected prompts/templates/scripts, relevant reliability rules | Clean-state checklist for lifecycle changes; product or architecture only if their semantics change |
+| Question or diagnosis | Files directly implicated by the question or observed failure | Phase context only if the answer could change feature or lifecycle state |
 
-- Update product docs when behavior changes.
-- Update architecture docs when structure or technical rules change.
-- Update `docs/RELIABILITY.MD`, `.harness/docs/VERIFICATION.MD`, or `.harness/docs/clean-state-checklist.md` when lifecycle or verification rules change.
-- Update `feature_list.json` when feature status or evidence changes.
-- Keep only the active item in `.harness/docs/PROGRESS.MD`.
-- Keep completed summaries in `.harness/docs/HISTORY.MD`, newest first.
-- Keep `.harness/docs/SESSION_HANDOFF.MD` short and restart-oriented.
+Role prompts may add phase-local inputs, but must not redefine the universal
+startup sequence or require unrelated source documents.
 
-## Product Scope
+## Source Router
 
-`docs/PRODUCT.MD` is the source of truth for current MVP scope, out-of-scope boundaries, intended users, and success criteria.
+Load an authority only when its concern is active:
 
-Do not restate or extend product scope in this file. If scope changes, update `docs/PRODUCT.MD` first.
+| Concern | Authority |
+|---|---|
+| Product intent, users, MVP capabilities, or boundaries | `docs/PRODUCT.MD` |
+| Normative business, product-data, or access rule | `requirements/mvp_requirements_ecommerce.md` |
+| Story narrative or Gherkin acceptance intent | selected story section in `requirements/ecommerce-android-plan.md` |
+| Layers, modules, stack, persistence, API, or UI patterns | `docs/ARCHITECTURE.MD` |
+| Story order, priority, dependencies, affected screens/endpoints, status, completion criteria, or evidence | selected record in `feature_list.json` |
+| Active item, phase, approvals, or blockers | `.harness/cycle_state.json`; Progress and Handoff are generated views |
+| Durable technical decision | `.harness/docs/DECISIONS.MD` |
+| Backend, emulator, or local network | `.harness/docs/BACKEND_LOCAL.MD` |
+| Test design or regression coverage | `.harness/docs/TESTING_STRATEGY.MD` |
+| Commands, evidence, failures, or closure checks | `.harness/docs/VERIFICATION.MD` |
+| Tooling/bootstrap failure | `.harness/docs/SETUP.MD` |
+| Reliability, auth/session, cache, or lifecycle risk | relevant section of `docs/RELIABILITY.MD` |
+| Feature completion or regression history | search `feature_list.json` or run `ruby scripts/harness-context.rb history [FEATURE_ID]` |
+| Harness design history | `.harness/docs/HISTORY.MD` |
 
-## Working Rules
+The authority map identifies where to look; it does not make any file a
+universal read. When authorities disagree, use the owner of the concern and
+report the stale secondary content.
 
-- Work on exactly one feature at a time.
-- Select the feature from `feature_list.json`.
-- Do not silently expand scope because a nearby improvement seems convenient.
-- Do not mark a feature done because code was written. A feature is done only after verification and evidence.
-- Do not refactor unrelated areas before the selected feature is functionally verified.
-- Prefer durable repository artifacts over chat-only summaries.
-- If a rule in the docs and a file in the codebase disagree, stop and resolve the inconsistency explicitly.
+## Context Discipline
 
-## Architecture Rules
+- Inspect headings first: `rg -n '^#{1,3} ' <file>`.
+- Read the relevant section before expanding to the whole document.
+- Search by feature ID, endpoint, module, class, or concern.
+- Read only required upstream artifacts; never preload future-stage outputs.
+- Expand context only when ambiguity, cross-cutting impact, or a failed check
+  creates a concrete need.
 
-The Android app follows the architecture in `docs/ARCHITECTURE.MD`. Treat that file as the source of truth for layer ownership, dependency rules, stack choices, and module boundaries.
+## Closure
 
-`.harness/docs/DECISIONS.MD` records durable decisions and rationale. Do not introduce major new libraries, replace the stack, or redesign module boundaries without updating both documents.
-
-## Scope Control Rules
-
-- The feature list at repo root is the source of truth for execution scope.
-- Dependencies in `feature_list.json` must be respected.
-- If a feature depends on unfinished work, do not bypass that dependency unless the user explicitly approves a plan change.
-- Keep Sprint 1 and Sprint 2 boundaries visible when planning execution.
-
-If scope is ambiguous:
-
-1. Re-read `feature_list.json`.
-2. Re-read the relevant section in `docs/PRODUCT.MD`.
-3. Re-read the relevant story in `requirements/ecommerce-android-plan.md`.
-
-## Required Artifacts
-
-`.harness/harness_manifest.json` is the canonical required-file inventory for startup, fast verification, cleanup, benchmark, closure, and runtime role-output checks. Scripts read that manifest directly, so update the manifest when the required harness surface changes.
-
-Use this file for the operating map and ownership rules, not as a second required-file list.
-
-Current bootstrap rule:
-
-- Use `init.sh` as the standard startup and verification path. Use `.harness/docs/SETUP.MD` for local tooling, `.harness/docs/BACKEND_LOCAL.MD` for backend checks, `.harness/docs/TESTING_STRATEGY.MD` for coverage expectations, `.harness/docs/VERIFICATION.MD` for evidence expectations, and `.harness/docs/clean-state-checklist.md` plus `docs/RELIABILITY.MD` for lifecycle discipline.
-
-## Verification Philosophy
-
-Completion judgment must be externalized. Do not trust internal confidence. Testing coverage expectations live in `.harness/docs/TESTING_STRATEGY.MD`; commands, evidence expectations, and failure reporting rules live in `.harness/docs/VERIFICATION.MD`.
-
-## Definition Of Done
-
-A feature is done only when all of the following are true:
-
-- Target behavior is implemented.
-- The implementation remains inside the selected feature scope.
-- Required verification actually ran.
-- Evidence is recorded in `feature_list.json` and the active feature notes in `.harness/docs/PROGRESS.MD`.
-- Evaluator-approved completion is closed through `scripts/close-cycle.sh`, which archives history, resets progress, updates handoff, and clears runtime role outputs.
-- Product and architecture docs were updated if the feature changed them.
-- The repository remains restartable for the next session.
-
-For Android features, use `.harness/docs/TESTING_STRATEGY.MD` for coverage expectations and `.harness/docs/VERIFICATION.MD` for the current verification checklist and evidence format.
-
-## Standard Verification Path
-
-Run `./init.sh` by default. See `.harness/docs/VERIFICATION.MD` for the underlying Gradle checks, optional additions, backend-dependent smoke checks, and evidence format.
-
-For a fast pre-edit startup-surface check, use `bash scripts/verify-fast.sh`.
-
-## Error Feedback Rules
-
-When a check fails, record actionable repair information. See `.harness/docs/VERIFICATION.MD` for failure-reporting examples.
-
-## Multi-Agent Upgrade Path
-
-Use a single implementing agent by default. Upgrade to explicit Planner, Implementer, Reviewer, and Evaluator roles when feature risk or complexity justifies it. The workflow lives in `.harness/docs/AGENT_WORKFLOW.MD`, and role prompts live in `.harness/agents/`. Human-in-the-loop approval is required before each role hands off to the next role. Runtime handoff outputs live under `.harness/agent_outputs/` and are cleared after feature completion.
-
-## Session Continuity
-
-Before ending a session:
-
-1. Update `feature_list.json`.
-2. Update `.harness/docs/PROGRESS.MD` for the active feature or task if it exists.
-3. Update `.harness/docs/SESSION_HANDOFF.MD` if continuity changed.
-4. If the feature or harness task is ready to close, route closure through the Evaluator-approved `scripts/close-cycle.sh` path instead of hand-editing repeated state files.
-5. Record unresolved blockers, risks, or follow-ups.
-6. Leave the repository clean enough that the next session can start from the standard path immediately.
-
-For Evaluator-approved feature completion, prefer the scripted closure path over hand-editing repeated state files:
-
-```bash
-scripts/close-cycle.sh --approved --feature <ID> --summary "..." --verification "..." --note "..."
-```
+Record commands, outcomes, skipped checks, and residual risk in the owning
+structured artifacts, then regenerate continuity views. Only an approved
+Evaluator closure may mark work done. Closure is not complete until feature
+state, cycle state, generated views, active contract, and runtime outputs
+agree.
 
 Run `bash scripts/verify-fast.sh` after closure.
-
-If a feature is partially complete:
-
-- mark it `in_progress` or `blocked`
-- do not relabel it as done to make the repository look cleaner
-
-## Commit Hygiene
-
-- Prefer small commits aligned to one feature or one safe checkpoint.
-- Do not mix multiple unrelated features in the same change set.
-- Do not commit generated noise, secrets, or broken intermediate state.
-
-## Escalation Rules
-
-Stop and ask for approval before:
-
-- changing app scope beyond the current MVP
-- introducing new major libraries not already aligned with `docs/ARCHITECTURE.MD`
-- redesigning module boundaries
-- adding out-of-scope commerce features
-- changing auth assumptions such as roles, refresh tokens, or protected/public endpoint behavior
-
-## Final Rule
-
-The harness is part of the product delivery system. Preserve it as carefully as the code.

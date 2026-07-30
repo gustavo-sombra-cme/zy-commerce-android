@@ -16,6 +16,7 @@ Operational details live in:
 - `.harness/docs/TESTING_STRATEGY.MD`
 - `.harness/docs/VERIFICATION.MD`
 - `.harness/docs/clean-state-checklist.md`
+- `.harness/cycle_state.json`
 - `.harness/docs/PROGRESS.MD`
 - `.harness/docs/HISTORY.MD`
 - `.harness/docs/SESSION_HANDOFF.MD`
@@ -24,24 +25,29 @@ Operational details live in:
 
 ## D-002 — Keep Documentation Ownership Split By Question
 
-Decision: Keep product, architecture, reliability, setup, verification, decisions, active progress, archive history, and handoff notes in separate documents.
+Decision: Keep concern authorities separate and generate human-readable
+continuity views from structured feature and cycle state.
 
 Reason: Each document changes at a different pace and answers a different operational question.
 
 Ownership summary:
 
-- `docs/PRODUCT.MD`: product intent, scope, and user-facing behavior
+- `docs/PRODUCT.MD`: product intent, users, MVP capabilities, and boundaries
+- `requirements/mvp_requirements_ecommerce.md`: normative business and access rules
+- `requirements/ecommerce-android-plan.md`: story narrative and Gherkin acceptance intent
 - `docs/ARCHITECTURE.MD`: technical design, layers, and module boundaries
 - `docs/RELIABILITY.MD`: lifecycle, clean-state, benchmark, and cleanup expectations
 - `.harness/docs/SETUP.MD`: bootstrap and local tooling
 - `.harness/docs/BACKEND_LOCAL.MD`: backend startup, URLs, and Android connection path
 - `.harness/docs/TESTING_STRATEGY.MD`: coverage model and test-level ownership
 - `.harness/docs/VERIFICATION.MD`: commands, evidence format, and failure reporting
-- `.harness/docs/PROGRESS.MD`: active feature or harness task only
-- `.harness/docs/HISTORY.MD`: completed feature and harness archive
-- `.harness/docs/SESSION_HANDOFF.MD`: short next-session restart note
+- `.harness/cycle_state.json`: active item, phase, approvals, progress, and blockers
+- `.harness/docs/PROGRESS.MD`: generated active-cycle view
+- `.harness/docs/HISTORY.MD`: harness-design archive
+- `.harness/docs/SESSION_HANDOFF.MD`: generated next-session restart view
 - `.harness/harness_manifest.json`: required-file sets consumed by harness scripts
-- `feature_list.json`: feature state and durable verification evidence
+- `feature_list.json`: story order, priority, dependencies, execution metadata,
+  status, completion criteria, and durable verification evidence
 
 ## D-003 — Work One Feature At A Time
 
@@ -53,8 +59,9 @@ Implications:
 
 - do not silently implement dependent stories
 - do not mark a story done without verification evidence
-- keep active execution detail in `.harness/docs/PROGRESS.MD`
-- keep completed summaries in `.harness/docs/HISTORY.MD`
+- keep active execution detail in `.harness/cycle_state.json`
+- keep completed feature summaries and evidence in `feature_list.json`
+- regenerate Progress and Handoff after structured state changes
 
 ## D-004 — Use Clean Architecture Boundaries
 

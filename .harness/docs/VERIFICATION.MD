@@ -42,9 +42,14 @@ JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradl
 
 ## Feature Completion Evidence
 
-A feature is not done until verification evidence is recorded in `feature_list.json` and the active feature notes in `.harness/docs/PROGRESS.MD`.
+A feature is not done until active verification is recorded in
+`.harness/cycle_state.json` and closure writes structured completion evidence
+to `feature_list.json`.
 
-After an Evaluator `pass` decision and explicit human approval, close the feature through `scripts/close-cycle.sh --approved ...`. The closure script owns the repeated state updates: durable feature evidence, history archive, progress reset, handoff rewrite, and runtime output cleanup.
+After an Evaluator `pass` decision and explicit human approval, close the
+feature through `scripts/close-cycle.sh --approved ...`. The closure script
+owns durable feature evidence, cycle reset, generated Progress/Handoff views,
+and runtime output cleanup.
 
 For Android features, record:
 
@@ -84,7 +89,13 @@ Use `.harness/docs/clean-state-checklist.md` before finishing risky sessions or 
 
 ## Current Manual Smoke Expectations
 
-Backend-dependent smoke prerequisites live in `.harness/docs/BACKEND_LOCAL.MD`. Story-specific smoke expectations belong in `feature_list.json` and the active notes in `.harness/docs/PROGRESS.MD`; for auth and profile work, include backend reachability, the endpoint exercised, session state, device target, and any skipped paths. Use `docs/RELIABILITY.MD` for what reliable smoke evidence should contain. Record results here only when the expected verification shape changes.
+Backend-dependent smoke prerequisites live in `.harness/docs/BACKEND_LOCAL.MD`.
+Story-specific completion evidence belongs in `feature_list.json`; active-cycle
+results belong in `.harness/cycle_state.json`. For auth and profile work,
+include backend reachability, the endpoint exercised, session state, device
+target, and any skipped paths. Use `docs/RELIABILITY.MD` for what reliable
+smoke evidence should contain. Record results here only when the expected
+verification shape changes.
 
 ## Failure Reporting
 

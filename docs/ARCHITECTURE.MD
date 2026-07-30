@@ -1,6 +1,11 @@
 # High‑Level Technical Design — ZY‑Commerce Android App (MVP)
 
-If any assumption here conflicts with `requirements/mvp_requirements_ecommerce.md` or `requirements/ecommerce-android-plan.md`, prefer those files and treat this document as needing revision.
+This document owns technical architecture, module boundaries, persistence,
+network, and UI implementation patterns. Product scope belongs to
+`docs/PRODUCT.MD`, normative business rules to
+`requirements/mvp_requirements_ecommerce.md`, story acceptance intent to
+`requirements/ecommerce-android-plan.md`, and story order, dependencies,
+status, affected screens/endpoints, and evidence to `feature_list.json`.
 
 ## Tech Stack & Rationale
 - Language: Kotlin
@@ -20,11 +25,7 @@ If any assumption here conflicts with `requirements/mvp_requirements_ecommerce.m
 - Key-Value Storage: DataStore + encrypted storage strategy
   - Why: Good for token/session persistence and debug configuration without abusing Room.
 - Pagination: Paging 3
-  - Why: Directly supports `ST-09` and keeps product list scalable.
-- Image Loading: Coil
-  - Why: Product images are out of scope now, but Coil is the Compose-native choice when they arrive.
-- Background Work: WorkManager
-  - Why: Not central to MVP, but it is the correct seam for future sync/retry work.
+  - Why: Keeps larger catalog lists scalable.
 - Testing: JUnit, MockK, Truth, Turbine, kotlinx-coroutines-test, MockWebServer, Compose UI Test, Hilt testing
   - Why: Covers unit, integration, UI, and regression levels with low friction.
 
@@ -36,10 +37,11 @@ If any assumption here conflicts with `requirements/mvp_requirements_ecommerce.m
 
 Allowed dependencies: Presentation -> Domain. Data -> Domain. App and feature modules may depend on shared core modules. Domain must not depend on Android, Retrofit, Room, or Hilt.
 
-### Why this layering fits the backlog
-- Sprint 1 needs stable auth/session, public catalog read flows, and protected-action gating.
-- Sprint 2 adds search/filter/paging and product write flows.
-- Separating Domain and Data keeps those later features from leaking backend concerns into Compose screens.
+### Boundary Rationale
+
+Separating Presentation, Domain, and Data keeps Compose independent of backend
+and persistence details, preserves testable business orchestration, and lets
+catalog and account capabilities evolve without cross-layer leakage.
 
 ### Component Breakdown
 - App shell: `MainActivity`, app navigation host, `@HiltAndroidApp` application
@@ -155,7 +157,7 @@ Do not persist:
 - Writes: network-first only
 
 Why:
-- keeps behavior predictable for `ST-06` through `ST-15`
+- keeps catalog behavior predictable
 - avoids premature offline-write complexity
 
 ## API Design Conventions
@@ -215,25 +217,11 @@ Enable cleartext HTTP only in debug/local builds using Android network security 
 ## UI Architecture
 
 ### Navigation
-- Splash / Session Restore
-- Sign In
-- Register
-- Catalog List
-- Product Detail
-- Create Product
-- Edit Product
-- Profile
 
-### Story-to-Screen Mapping
-- `ST-01`, `ST-02` -> Register screen
-- `ST-03`, `ST-04` -> Sign-in screen
-- `ST-05` -> Profile screen
-- `ST-06`, `ST-07`, `ST-08`, `ST-09` -> Catalog screen
-- `ST-10` -> Product detail screen
-- `ST-11`, `ST-12`, `ST-13` -> Create product screen
-- `ST-14` -> Edit product screen
-- `ST-15` -> Product detail action flow
-- `ST-16` -> Navigation/auth gate behavior
+Keep route ownership in feature modules and assemble the graph in the app
+shell. Public destinations must not depend on authenticated navigation state;
+protected destinations must route through an explicit authentication gate.
+The selected story's affected screens live in `feature_list.json`.
 
 ### ViewModel + State Pattern
 Each screen should use:
@@ -296,36 +284,26 @@ This keeps screen logic testable and reduces drift in AI-generated code.
 
 Testing is a first-class architecture concern. Keep tests close to the layer that owns the behavior, and use `.harness/docs/TESTING_STRATEGY.MD` for the current unit, integration, UI, regression, and manual QA expectations. Use `.harness/docs/VERIFICATION.MD` for commands and evidence.
 
-## Deliberate MVP Simplifications
-- No refresh-token orchestration
-- No role/permission branching beyond authenticated vs unauthenticated
-- No cart, checkout, payment, or order modules
-- No offline write queue or conflict-resolution engine
-- No heavy MVI/store framework
+## Design Constraints
 
-These are deliberate choices to keep delivery aligned with the current requirements and sprint plan.
+- Do not create modules for capabilities excluded by `docs/PRODUCT.MD`.
+- Do not add an offline write queue or conflict-resolution engine.
+- Do not add a heavy MVI or store framework without a documented architecture
+  decision.
 
 ## Risks / Assumptions
-- The Android app currently assumes any authenticated user can manage products because the backend has no roles.
-- Product-management screens may later need to become admin-only.
+
+Product-policy assumptions belong in `docs/PRODUCT.MD` and
+`requirements/mvp_requirements_ecommerce.md`. Technical risks that affect this
+design are:
+
 - Backend error payloads are not fully uniform.
 - Token expiration UX may be abrupt until refresh tokens exist.
-- Product images, pricing, stock, and full commerce flows are absent now and must not leak into MVP architecture prematurely.
+- Local cache invalidation and fallback behavior must become explicit as
+  catalog persistence is implemented.
 
-## Delivery Order Aligned to Sprint Plan
-- Sprint 1
-  - app shell and navigation
-  - DI, network, storage foundation
-  - register/sign-in/profile
-  - public catalog list/detail
-  - protected-action gating
-- Sprint 2
-  - search/filter/pagination
-  - create product
-  - duplicate SKU + validation handling
-  - update product
-  - deactivate product
-  - regression/smoke test hardening
+Delivery order and feature dependencies are intentionally absent here; use
+`feature_list.json`.
 
 ## Diagrams (Mermaid)
 
@@ -355,36 +333,9 @@ flowchart LR
   Local --> Cache[(SQLite / Secure Storage)]
 ```
 
-### ST‑03 Sign-In Flow
-```mermaid
-sequenceDiagram
-  participant U as User
-  participant UI as Sign-In Screen
-  participant VM as LoginViewModel
-  participant UC as LoginUserUseCase
-  participant R as AuthRepository
-  participant API as AuthApi
-  participant S as SessionStore
-  participant BE as Backend
-
-  U->>UI: Enter email and password
-  U->>UI: Tap Sign In
-  UI->>VM: SubmitLogin(email, password)
-  VM->>UC: Execute login
-  UC->>R: login(email, password)
-  R->>API: POST /api/auth/users/login
-  API->>BE: HTTP request
-  BE-->>API: userId, email, accessToken, expiresAt
-  API-->>R: Login DTO
-  R->>S: Persist token securely
-  R-->>UC: UserSession
-  UC-->>VM: Success
-  VM-->>UI: Authenticated state + navigation effect
-```
-
 ## Final Recommendation
 - Use Clean Architecture with MVVM and unidirectional state flow.
 - Keep the MVP modular by feature and layer, but do not over-fragment beyond the proposed module set.
 - Use Retrofit/OkHttp for network, Room for catalog caching, and DataStore plus encrypted storage for session state.
 - Treat testing as a first-class architecture concern. Keep coverage expectations in `.harness/docs/TESTING_STRATEGY.MD` and verification commands in `.harness/docs/VERIFICATION.MD`.
-- Keep the architecture scoped to the implemented backend slice. Do not let future cart/checkout/order concerns distort the current MVP design.
+- Keep architecture decisions independent of backlog status and delivery order.

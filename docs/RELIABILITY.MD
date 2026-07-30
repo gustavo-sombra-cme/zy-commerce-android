@@ -42,8 +42,8 @@ Those belong to:
 
 - `.harness/docs/VERIFICATION.MD`
 - `.harness/docs/TESTING_STRATEGY.MD`
-- `.harness/docs/HISTORY.MD`
-- `.harness/docs/PROGRESS.MD`
+- `feature_list.json`
+- `.harness/cycle_state.json`
 
 ## Lifecycle Expectations
 
@@ -58,11 +58,10 @@ Before starting new feature work:
 Before ending a session:
 
 1. Update `feature_list.json` if feature state or evidence changed.
-2. Update `.harness/docs/PROGRESS.MD` if an active item exists.
-3. Update `.harness/docs/HISTORY.MD` if work completed.
-4. Update `.harness/docs/SESSION_HANDOFF.MD` for the next restart.
-5. Run the clean-state checklist.
-6. Record any skipped runtime expectations as skipped or not-yet-applicable, not silently passed.
+2. Update `.harness/cycle_state.json` if active workflow state changed.
+3. Run `ruby scripts/harness-context.rb render`.
+4. Run the clean-state checklist.
+5. Record any skipped runtime expectations as skipped or not-yet-applicable, not silently passed.
 
 ## Clean State
 
@@ -174,7 +173,7 @@ Use `bash scripts/cleanup-scanner.sh` to detect harness drift and stale executio
 The cleanup path should help surface:
 
 - missing required harness files
-- conflicting active-feature state across `feature_list.json`, `PROGRESS.MD`, and `SESSION_HANDOFF.MD`
+- conflicting feature/cycle state or stale generated Progress and Handoff views
 - stale role-output files
 - local base-URL or debug-cleartext assumptions that drifted away from `.harness/docs/BACKEND_LOCAL.MD`
 - outdated runtime assumptions once session, cache, and protected-routing features land
@@ -189,4 +188,6 @@ The repository does not yet have:
 - automated emulator or backend smoke coverage for persisted session restore and invalid-token recovery
 - completed Room-backed catalog cache behavior
 
-Until those exist, reliability depends on a combination of Gradle checks, targeted tests, backend availability checks, and explicit smoke or skip notes in `feature_list.json` or `.harness/docs/PROGRESS.MD`.
+Until those exist, reliability depends on a combination of Gradle checks,
+targeted tests, backend availability checks, and explicit smoke or skip notes
+in `feature_list.json` or `.harness/cycle_state.json`.

@@ -1,8 +1,19 @@
 # ZY-Commerce Android Plan
 
-## Stories & Gherkin
+## Purpose
 
-- **ST-01 - Register account**
+This document owns story narrative and Gherkin acceptance intent. Use
+`feature_list.json` for canonical priority, estimates, dependencies, sprint
+order, execution status, concise completion criteria, and evidence. Use
+`docs/PRODUCT.MD` and `requirements/mvp_requirements_ecommerce.md` for product
+scope and normative business rules.
+
+Search by story ID and read only the selected story section.
+
+## Story Acceptance Catalog
+
+### ST-01 — Register account
+
   As a visitor, I want to create an account with my email and password so that I can access protected product-management features from the Android app.
 
   ```gherkin
@@ -16,7 +27,8 @@
     And I should not need to re-enter the submitted data to continue
   ```
 
-- **ST-02 - Prevent duplicate account registration**
+### ST-02 — Prevent duplicate account registration
+
   As a visitor, I want to be told when an email is already in use so that I can recover gracefully instead of retrying blindly.
 
   ```gherkin
@@ -30,7 +42,8 @@
     And the app should let me correct the email or go to sign in
   ```
 
-- **ST-03 - Sign in**
+### ST-03 — Sign in
+
   As a registered user, I want to sign in with my email and password so that I can access my authenticated session and protected actions.
 
   ```gherkin
@@ -44,7 +57,8 @@
     And my session should remain active until I sign out or the token expires
   ```
 
-- **ST-04 - Show sign-in failure clearly**
+### ST-04 — Show sign-in failure clearly
+
   As a registered user, I want clear feedback when my credentials are invalid or my account is inactive so that I understand why access was denied.
 
   ```gherkin
@@ -64,7 +78,8 @@
     And I should see an error explaining that the account is inactive
   ```
 
-- **ST-05 - View current profile**
+### ST-05 — View current profile
+
   As a signed-in user, I want to view my basic profile information so that I can confirm which account is active on the device.
 
   ```gherkin
@@ -76,7 +91,8 @@
     And I should not be asked to sign in again if my session is still valid
   ```
 
-- **ST-06 - Browse product catalog**
+### ST-06 — Browse product catalog
+
   As a visitor, I want to view a list of products without signing in so that I can explore the catalog immediately.
 
   ```gherkin
@@ -88,7 +104,8 @@
     And I should see an empty state if no products are available
   ```
 
-- **ST-07 - Search products**
+### ST-07 — Search products
+
   As a visitor, I want to search the catalog by SKU or product name so that I can find relevant products faster.
 
   ```gherkin
@@ -101,7 +118,8 @@
     And each result should match the SKU or product name criteria
   ```
 
-- **ST-08 - Filter products by active status**
+### ST-08 — Filter products by active status
+
   As a visitor, I want to filter the catalog by active or inactive status so that I can narrow the list to the product state I need.
 
   ```gherkin
@@ -113,7 +131,8 @@
     And the selected filter should remain visible in the UI
   ```
 
-- **ST-09 - Load additional catalog pages**
+### ST-09 — Load additional catalog pages
+
   As a visitor, I want to load more products when I reach the end of the current results so that I can browse large catalogs without losing context.
 
   ```gherkin
@@ -125,7 +144,8 @@
     And the products already shown should remain visible in order
   ```
 
-- **ST-10 - View product details**
+### ST-10 — View product details
+
   As a visitor, I want to open a product detail screen so that I can see the full information for one product.
 
   ```gherkin
@@ -140,7 +160,8 @@
     And I should see creation and last update information when available
   ```
 
-- **ST-11 - Create a product**
+### ST-11 — Create a product
+
   As a signed-in user, I want to create a product with the required fields so that the catalog can grow from the Android app.
 
   ```gherkin
@@ -156,7 +177,8 @@
     And the new product should appear in the catalog
   ```
 
-- **ST-12 - Validate product creation input**
+### ST-12 — Validate product creation input
+
   As a signed-in user, I want immediate feedback for missing or invalid product fields so that I can correct errors before or after submission.
 
   ```gherkin
@@ -170,7 +192,8 @@
     And no product should be created until the errors are fixed
   ```
 
-- **ST-13 - Prevent duplicate SKU creation**
+### ST-13 — Prevent duplicate SKU creation
+
   As a signed-in user, I want to be warned when a SKU already exists so that I do not create conflicting products.
 
   ```gherkin
@@ -185,7 +208,8 @@
     And I should be able to edit the SKU and retry
   ```
 
-- **ST-14 - Update product details**
+### ST-14 — Update product details
+
   As a signed-in user, I want to update a product’s name and description so that product information stays current.
 
   ```gherkin
@@ -199,7 +223,8 @@
     And the SKU should remain unchanged in the UI
   ```
 
-- **ST-15 - Deactivate a product**
+### ST-15 — Deactivate a product
+
   As a signed-in user, I want to deactivate a product from its detail screen so that it is no longer active without being permanently deleted.
 
   ```gherkin
@@ -212,7 +237,8 @@
     And the product should no longer appear in active-only filtered results
   ```
 
-- **ST-16 - Block protected actions for visitors**
+### ST-16 — Block protected actions for visitors
+
   As a visitor, I want protected actions to direct me to sign in so that I understand why I cannot create or modify products yet.
 
   ```gherkin
@@ -224,61 +250,9 @@
     And the product action should not proceed until I authenticate
   ```
 
-## Backlog Table
+## Change Rule
 
-| ID | Story | Epic | Priority | Estimate | Dependencies |
-|---|---|---|---|---|---|
-| ST-01 | Visitor can register a new account | Authentication | High | 5 SP no AI / 3 SP with AI | None |
-| ST-02 | Visitor sees duplicate-email feedback during registration | Authentication | Medium | 2 SP no AI / 1 SP with AI | ST-01 |
-| ST-03 | Registered user can sign in and enter authenticated app flow | Authentication | High | 5 SP no AI / 3 SP with AI | ST-01 |
-| ST-04 | User sees clear errors for invalid credentials or inactive account | Authentication | High | 3 SP no AI / 2 SP with AI | ST-03 |
-| ST-05 | Signed-in user can view their basic profile | Authentication | Medium | 3 SP no AI / 2 SP with AI | ST-03 |
-| ST-06 | Visitor can browse the public product catalog | Catalog Browsing | High | 5 SP no AI / 3 SP with AI | None |
-| ST-07 | Visitor can search products by SKU or name | Catalog Browsing | High | 3 SP no AI / 2 SP with AI | ST-06 |
-| ST-08 | Visitor can filter products by active status | Catalog Browsing | Medium | 3 SP no AI / 2 SP with AI | ST-06 |
-| ST-09 | Visitor can load additional pages of product results | Catalog Browsing | Medium | 3 SP no AI / 2 SP with AI | ST-06 |
-| ST-10 | Visitor can open a product detail screen | Catalog Browsing | High | 3 SP no AI / 2 SP with AI | ST-06 |
-| ST-11 | Signed-in user can create a product | Product Management | High | 5 SP no AI / 3 SP with AI | ST-03, ST-16 |
-| ST-12 | Signed-in user sees validation feedback while creating a product | Product Management | High | 3 SP no AI / 2 SP with AI | ST-11 |
-| ST-13 | Signed-in user sees duplicate-SKU feedback during product creation | Product Management | Medium | 2 SP no AI / 1 SP with AI | ST-11 |
-| ST-14 | Signed-in user can update product name and description | Product Management | High | 5 SP no AI / 3 SP with AI | ST-03, ST-10, ST-16 |
-| ST-15 | Signed-in user can deactivate a product | Product Management | Medium | 3 SP no AI / 2 SP with AI | ST-03, ST-10, ST-16 |
-| ST-16 | Visitor is blocked from protected product actions until signed in | Access Control & UX | High | 3 SP no AI / 2 SP with AI | ST-03 |
-
-## Sprint Plan
-
-### Sprint 1
-
-- Establish app foundation for public and authenticated navigation flows.
-- Deliver `ST-01` Register account.
-- Deliver `ST-02` Duplicate-email registration feedback.
-- Deliver `ST-03` Sign in.
-- Deliver `ST-04` Sign-in error handling for invalid credentials and inactive accounts.
-- Deliver `ST-05` Current user profile screen.
-- Deliver `ST-06` Public catalog browsing.
-- Deliver `ST-10` Product detail screen.
-- Deliver `ST-16` Visitor protection and sign-in gating for protected actions.
-
-### Sprint 2
-
-- Deliver `ST-07` Product search.
-- Deliver `ST-08` Active/inactive product filtering.
-- Deliver `ST-09` Pagination / load more behavior.
-- Deliver `ST-11` Create product.
-- Deliver `ST-12` Product form validation feedback.
-- Deliver `ST-13` Duplicate-SKU create-product handling.
-- Deliver `ST-14` Update product details.
-- Deliver `ST-15` Deactivate product.
-
-## Risks & Assumptions
-
-- Assumption: the Android app is allowed to expose product-management features, even though the backend currently has no roles or permissions and any authenticated user can perform write actions.
-- Assumption: session persistence on Android will store the bearer token securely and treat token expiration as a sign-in requirement because refresh tokens are out of scope.
-- Assumption: product images, pricing, stock, cart, checkout, and orders are intentionally excluded from this Android slice.
-- Assumption: the current profile feature only needs to show user identifier and email because no richer customer profile exists yet.
-- Risk: the backend Swagger contract is not perfectly aligned with runtime behavior, so Android error handling should be based on tested responses rather than generated models alone.
-- Risk: there is no role model yet, which may create a future mismatch if the business later decides product creation/editing should be admin-only.
-- Risk: the backend currently supports deactivation but not reactivation, so the Android UX for inactive products may need redesign later.
-- Risk: API error payloads are not fully uniform across all endpoints, so UI error mapping may require endpoint-specific handling.
-- Risk: search and pagination performance characteristics are still unknown on real production-sized catalogs.
-- Risk: token expiration and re-authentication flow may feel abrupt to users until refresh-token support exists.
+Change a story section only when its narrative or acceptance intent changes.
+Keep ordering, estimates, dependencies, status, and evidence in
+`feature_list.json`; keep cross-story product rules and boundaries in their
+owning product or business-requirements document.

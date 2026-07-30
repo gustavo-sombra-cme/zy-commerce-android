@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "updated_on": "2026-07-29",
+  "cycle": {
+    "kind": null,
+    "id": null,
+    "name": null,
+    "phase": "idle",
+    "iteration": 0,
+    "started_on": null,
+    "last_updated_on": "2026-07-29",
+    "contract_path": null,
+    "approvals": {
+      "planner": null,
+      "implementer": null,
+      "reviewer": null,
+      "evaluator": null,
+      "closure": null
+    },
+    "progress": {
+      "completed": [],
+      "remaining": [],
+      "blockers": [],
+      "next_action": null
+    },
+    "verification": {
+      "checks": [],
+      "skipped_checks": []
+    }
+  }
+}

@@ -2,7 +2,9 @@
 
 Run this checklist before ending a risky session, before committing harness changes, and after finishing a feature.
 
-If an item is not yet applicable because the subsystem is not implemented, record that explicitly in `feature_list.json` or `.harness/docs/PROGRESS.MD` instead of assuming pass.
+If an item is not yet applicable because the subsystem is not implemented,
+record that explicitly in `feature_list.json` or `.harness/cycle_state.json`
+instead of assuming pass.
 
 ## Startup
 
@@ -14,13 +16,13 @@ If an item is not yet applicable because the subsystem is not implemented, recor
 
 - [ ] required Gradle checks or documented feature-specific checks ran
 - [ ] `feature_list.json` contains current evidence for any completed feature work
-- [ ] skipped checks are recorded in `feature_list.json` or `.harness/docs/PROGRESS.MD`
+- [ ] skipped checks are recorded in `feature_list.json` or `.harness/cycle_state.json`
 
 ## Continuity
 
-- [ ] `.harness/docs/PROGRESS.MD` reflects only the active feature or is reset to the template
-- [ ] `.harness/docs/HISTORY.MD` contains completed summaries only
-- [ ] `.harness/docs/SESSION_HANDOFF.MD` is short and restart-oriented
+- [ ] `.harness/cycle_state.json` agrees with the active feature
+- [ ] Progress and Handoff match `ruby scripts/harness-context.rb render`
+- [ ] `.harness/docs/HISTORY.MD` contains harness decisions, not feature evidence
 
 ## Harness Hygiene
 

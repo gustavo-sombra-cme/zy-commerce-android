@@ -49,23 +49,13 @@ if [[ "$missing_files" -ne 0 ]]; then
 fi
 
 echo "Feature summary:"
-ruby -rjson -e '
-data = JSON.parse(File.read("feature_list.json"))
-features = data.fetch("features")
-active = features.select { |feature| feature["status"] == "in_progress" }
-if active.empty?
-  next_feature = features.find { |feature| feature["status"] == "planned" }
-  if next_feature
-    puts "- next: #{next_feature["id"]}: #{next_feature["name"]} [#{next_feature["status"]}]"
-  else
-    puts "- no planned or in-progress feature found"
-  end
+selection="$(ruby scripts/harness-context.rb select)"
+IFS='|' read -r selected_id selected_name selected_epic selected_kind <<< "$selection"
+if [[ -n "$selected_id" ]]; then
+  echo "- $selected_kind: $selected_id: $selected_name [$selected_epic]"
 else
-  active.each do |feature|
-    puts "- active: #{feature["id"]}: #{feature["name"]} [#{feature["status"]}]"
-  end
-end
-'
+  echo "- no dependency-eligible planned or in-progress feature found"
+fi
 
 echo "Running standard Gradle verification..."
 ./gradlew test

@@ -1,272 +1,100 @@
 # PRODUCT — ZY-Commerce Android App (MVP)
 
-This document is the source of truth for product scope and product boundaries in the Android repository.
+## Purpose
 
-## Product Summary
+This document owns product intent, users, MVP capabilities, and product
+boundaries. It does not own story wording, delivery order, implementation
+status, technical design, or completion evidence.
 
-ZY-Commerce Android is the mobile client for the ZY-Commerce platform. The current MVP is designed to provide a simple but usable mobile experience for user access and product catalog management, backed by the existing ZY-Commerce backend.
+## Product Outcome
 
-This MVP is intentionally narrow. It focuses on authentication, catalog browsing, and basic product administration workflows that are already supported by the backend. It does not yet attempt to cover the full e-commerce lifecycle.
+ZY-Commerce Android gives users a mobile entry point to the existing
+ZY-Commerce platform. The MVP validates Android delivery and backend
+integration through three connected capabilities:
 
-## Product Purpose
+- account access
+- public catalog discovery
+- authenticated product administration
 
-The product exists to:
+It is a product-foundation slice, not a complete commerce application.
 
-- give users a mobile entry point into the ZY-Commerce platform
-- validate the Android architecture, delivery flow, and backend integration early
-- support public product discovery
-- support authenticated product-management actions from mobile
-- create a foundation that can grow later into a broader commerce application
+## Users And Access
 
-## Intended Users
+| User | Product access |
+|---|---|
+| Visitor | Register, browse/search/filter/page through products, view product details, and enter sign-in when attempting a protected action |
+| Authenticated user | Use all visitor capabilities, view the current basic profile, and create, update, or deactivate products |
 
-### Visitor
+The current profile contains only the user identifier and email address.
 
-A visitor is a user who has not signed in.
+## MVP Capabilities
 
-Visitors can:
+### Account Access
 
-- browse the product catalog
-- search products
-- filter products by active status
-- paginate through product results
-- open product details
-- register for an account
-- move into the sign-in flow when a protected action is attempted
+- Register with email and password.
+- Sign in and restore a valid persisted session.
+- Explain duplicate registration, invalid credentials, and inactive-account
+  failures clearly.
+- Retrieve the current signed-in user's basic profile.
 
-### Authenticated User
+### Catalog Discovery
 
-An authenticated user is a user who has signed in successfully.
+- Browse without authentication.
+- Search by SKU or product name.
+- Filter by active status.
+- Load additional result pages.
+- View supported product details.
 
-Authenticated users can:
+Supported product detail fields are identifier, SKU, name, optional
+description, active status, creation time, and last-update time when available.
 
-- access their current profile
-- create products
-- update product details
-- deactivate products
-- continue using all public catalog features
+### Product Administration
 
-## Current MVP Scope
+- Create, update, and deactivate products.
+- Require authentication for every product write.
 
-The current MVP includes the following business capabilities.
+## Product Assumptions
 
-### 1. Account Access
+- Any authenticated user can currently manage products because the backend has
+  no role model.
+- Session expiration may require sign-in again because refresh tokens are out
+  of scope.
+- The mobile product follows current backend behavior rather than anticipated
+  future commerce or administration policy.
 
-The app supports basic account access flows:
-
-- register a new account with email and password
-- sign in with email and password
-- restore a previously persisted session when valid
-- retrieve the current signed-in user profile
-
-The current profile scope is intentionally small:
-
-- user identifier
-- email address
-
-### 2. Product Catalog Browsing
-
-The app supports public product browsing:
-
-- open a catalog list without signing in
-- search products by SKU or product name
-- filter products by active or inactive status
-- paginate through product results
-- open a product detail screen
-
-The product detail view currently includes:
-
-- product identifier
-- SKU
-- name
-- description
-- active/inactive status
-- creation timestamp
-- last updated timestamp when available
-
-### 3. Product Management
-
-The app supports authenticated product-management actions:
-
-- create a product
-- update product name and description
-- deactivate a product
-
-Current business rules from the backend that shape this product:
-
-- only authenticated users may perform product write actions
-- product creation requires SKU and name
-- description is optional
-- SKU must be unique
-- product update changes only name and description
-- deactivation is a soft business action, not permanent deletion
-
-## Feature Overview
-
-### Registration
-
-The registration feature allows a visitor to create an account using email and password.
-
-Expected behavior:
-
-- valid registration succeeds and moves the user forward
-- duplicate email is handled gracefully with a readable message
-- the user should be able to retry without losing context
-
-### Sign In
-
-The sign-in feature creates an authenticated session for a registered user.
-
-Expected behavior:
-
-- valid credentials open the authenticated experience
-- invalid credentials show a clear error
-- inactive account state is surfaced clearly
-- session should remain usable until sign-out or token expiration
-
-### Profile
-
-The profile feature is a lightweight identity check.
-
-Expected behavior:
-
-- show who is currently signed in
-- allow the user to confirm the active account on the device
-
-### Catalog List
-
-The catalog list is the main entry point for public browsing.
-
-Expected behavior:
-
-- accessible without authentication
-- show available products
-- show empty state when no products exist
-
-### Search
-
-Search helps users find products faster.
-
-Expected behavior:
-
-- search by SKU
-- search by product name
-- refresh visible results to match the query
-
-### Filter
-
-Filter helps users narrow product results by status.
-
-Expected behavior:
-
-- allow active-only view
-- allow inactive-only view
-- preserve visible filter context in the screen
-
-### Pagination
-
-Pagination supports larger catalogs without overwhelming the screen.
-
-Expected behavior:
-
-- load additional results when requested
-- preserve already loaded context
-
-### Product Detail
-
-The detail screen gives full visibility into a selected product.
-
-Expected behavior:
-
-- open from catalog list
-- display all currently supported product fields
-- become the launch point for edit/deactivate actions when allowed
-
-### Create Product
-
-Authenticated users can add products from mobile.
-
-Expected behavior:
-
-- collect required product fields
-- validate obvious input problems
-- show success or conflict feedback clearly
-
-### Update Product
-
-Authenticated users can maintain product information.
-
-Expected behavior:
-
-- edit only supported fields
-- preserve SKU as immutable in the mobile workflow
-- reflect updated values after save
-
-### Deactivate Product
-
-Authenticated users can deactivate a product.
-
-Expected behavior:
-
-- require explicit user confirmation
-- update product state visibly
-- affect active-only filtered views correctly
-
-### Protected Action Gating
-
-Visitors should never be confused about why they cannot perform write actions.
-
-Expected behavior:
-
-- protected product-management actions must route the user into sign-in
-- unsigned users should receive a clear prompt instead of silent failure
+Normative business-rule detail lives in
+`requirements/mvp_requirements_ecommerce.md`.
 
 ## Product Boundaries
 
-This MVP is not yet a full commerce application.
+The current MVP excludes:
 
-Out of scope today:
-
-- shopping cart
-- checkout
-- orders
-- payments
-- inventory management
-- pricing logic
-- product images
-- categories
-- reviews
-- shipping flows
 - roles and permissions
-- refresh-token session strategy
+- refresh-token orchestration
 - customer profile data beyond basic identity
+- shopping cart, checkout, orders, payments, and shipping
+- inventory, pricing, images, categories, reviews, and stock
 - product reactivation
 
-## Key Product Assumptions
+These capabilities require an explicit product-scope change before entering a
+story or technical plan.
 
-- Any authenticated user can currently manage products because the backend has no role model yet.
-- The Android app is intentionally aligned to the backend’s current behavior, not a future full-commerce vision.
-- Session expiration may currently require re-authentication because refresh tokens are out of scope.
-- Product-management functionality is included in this MVP because the backend already supports it, even if that later evolves into a more admin-specific workflow.
+## Success Criteria
 
-## Success Criteria for the MVP
+The MVP succeeds when visitors can access account and catalog flows,
+authenticated users can identify themselves and manage products, protected
+actions fail safely for visitors, and the app remains a stable base for later
+commerce work.
 
-The MVP should be considered successful when:
+## Authority Map
 
-- a visitor can register and sign in successfully from Android
-- a signed-in user can confirm their active identity
-- a visitor can browse, search, filter, and inspect products
-- an authenticated user can create, update, and deactivate products from the app
-- protected flows behave clearly and safely for unsigned users
-- the app provides a stable foundation for future commerce features
+| Question | Authority |
+|---|---|
+| Product intent, users, capabilities, or boundaries | this file |
+| Normative business and access rules | `requirements/mvp_requirements_ecommerce.md` |
+| Story narrative and Gherkin acceptance intent | `requirements/ecommerce-android-plan.md` |
+| Story order, priority, dependencies, execution status, completion criteria, or evidence | `feature_list.json` |
+| Technical architecture and implementation patterns | `docs/ARCHITECTURE.MD` |
 
-## Relationship to Other Product Documents
-
-This document explains what the product is and what it is meant to do.
-
-Related documents:
-
-- `requirements/mvp_requirements_ecommerce.md` defines the current MVP requirements
-- `requirements/ecommerce-android-plan.md` defines the stories, backlog, sprint plan, and risks
-- `ARCHITECTURE.MD` defines how the app should be built technically
-- root-level `feature_list.json` defines machine-readable implementation scope for agent-driven execution
+When these authorities disagree, use the owner of the concern and report the
+other content as stale.

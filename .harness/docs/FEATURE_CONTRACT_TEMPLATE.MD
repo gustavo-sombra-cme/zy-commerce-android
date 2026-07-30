@@ -76,5 +76,6 @@ Runtime role outputs in `.harness/agent_outputs/` are temporary stage notes. The
 - Completion summary:
 - Verification evidence:
 - Residual risk:
-- History entry updated:
+- Structured completion evidence updated:
+- Cycle state reset and views regenerated:
 - Active contract removed or reset:

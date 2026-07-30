@@ -2,9 +2,12 @@
 
 ## Purpose
 
-Use this rubric when evaluating whether a feature or harness task is truly complete. This is an Android-specific scoring guide, not a replacement for story evidence in `feature_list.json`.
+Use this rubric when evaluating whether a feature or harness task is truly
+complete. This is an Android-specific scoring guide, not a replacement for
+story evidence in `feature_list.json` or active state in
+`.harness/cycle_state.json`.
 
-Last updated: 2026-06-30
+Last updated: 2026-07-29
 
 ## Scoring Model
 
@@ -29,16 +32,16 @@ Use a 1-5 scale:
 | User-Facing Behavior | Screens, state, effects, and protected-action gating behave as expected |
 | Session Persistence Readiness | Session and token handling remain aligned with current architecture expectations |
 | Documentation Alignment | Product, architecture, reliability, and harness docs still match the implementation |
-| Evidence Quality | `feature_list.json` and continuity docs record what actually ran and what was skipped |
+| Evidence Quality | Structured feature/cycle state records what ran, failed, or was skipped; generated views agree |
 | Restartability | The next session can restart from `AGENTS.MD` and `./init.sh` without guessing |
 | Harness Completeness | Required harness artifacts exist and remain coherent |
 
 ## Current Baseline Snapshot
 
-As of 2026-06-30:
+As of 2026-07-29:
 
-- `ST-01`, `ST-02`, `ST-03`, and `ST-04` are implemented and verified through targeted auth checks.
-- `ST-05` View current profile is the next planned feature.
+- `ST-01` through `ST-05` are complete with structured evidence.
+- `ST-06` Browse product catalog is the next dependency-eligible feature.
 - Catalog and product-admin modules still contain placeholders.
 - Manual backend/emulator smoke for sign-in, sign-in failure states, session restoration, automated Android UI regression, and backend contract replay are not yet complete.
 
@@ -52,12 +55,12 @@ As of 2026-06-30:
 | Backend Contract Confidence | 3 | Auth contract is partially exercised; broader catalog confidence and backend/device smoke are still future work |
 | Error Mapping Quality | 4 | Registration, duplicate-email, sign-in failure, and session-restore error handling are intentionally handled |
 | Test Depth | 4 | Domain, repository, ViewModel, login error, and session-restore coverage exist for the current auth slice |
-| User-Facing Behavior | 3 | Registration, sign-in, and sign-in failure paths are present; profile and broader catalog UX are still incomplete |
+| User-Facing Behavior | 3 | Registration, sign-in, sign-in failure, and profile paths are present; broader catalog UX is still incomplete |
 | Session Persistence Readiness | 4 | Secure persisted session restore exists and cleanup checks detect session artifacts after sign-in completion; backend/device smoke and invalid-token recovery paths still need deeper coverage |
 | Documentation Alignment | 4 | Product, architecture, reliability, and harness docs are present and better scoped |
-| Evidence Quality | 4 | `feature_list.json` includes real verification evidence for completed stories |
-| Restartability | 4 | Startup path, cleanup scanner, and continuity artifacts are in place |
-| Harness Completeness | 4 | Capstone-style evaluation artifacts, manifest-driven checks, durable feature-contract template, and scripted cycle closure exist; later phases should deepen runtime-aware checks |
+| Evidence Quality | 4 | `feature_list.json` has structured checks, skips, and residual risk for completed stories |
+| Restartability | 4 | Canonical cycle state and generated Progress/Handoff views remove restart-state drift |
+| Harness Completeness | 4 | State validation, dependency-aware selection, manifest checks, durable contracts, and approved closure are wired; runtime-aware checks can still deepen |
 
 ## Overall Baseline
 
@@ -70,4 +73,7 @@ Interpretation:
 
 ## Snapshot Rule
 
-This rubric may include a dated repository assessment, but `feature_list.json` remains the canonical source for story status and verification evidence. Update this snapshot after significant feature, verification, or harness changes.
+This rubric may include a dated repository assessment. `feature_list.json`
+remains canonical for feature status/evidence and `.harness/cycle_state.json`
+for active workflow state. Update this snapshot after significant feature,
+verification, or harness changes.

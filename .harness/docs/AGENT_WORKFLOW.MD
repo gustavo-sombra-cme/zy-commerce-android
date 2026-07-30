@@ -1,163 +1,85 @@
-# AGENT_WORKFLOW.MD — ZY-Commerce Android
+# Agent Workflow — ZY-Commerce Android
 
-This file defines when and how to use the repository's four-agent workflow.
+## Purpose
 
-## Canonical Roles
+This file defines the workflow state machine and artifact ownership. Role
+behavior and output formats live only in `.harness/agents/*.MD`; context routing
+lives only in `AGENTS.MD`.
 
-Use these names in this repository:
+Use one agent for a small, low-risk, explicitly scoped task. Use the full
+Planner → Implementer → Reviewer → Evaluator cycle for feature work and for
+changes involving auth/session state, backend contracts, architecture,
+cross-module behavior, manual smoke evidence, or uncertain scope.
 
-- Planner
-- Implementer
-- Reviewer
-- Evaluator
+## State Machine
 
-Historical harness wording may say Generator or Checker. In this Android repo:
+| Phase | Required durable state | Exit gate |
+|---|---|---|
+| `planning` | selected eligible item; Planner context | displayed plan receives explicit approval |
+| `awaiting_plan_approval` | displayed Planner output | approve, revise, or block |
+| `implementing` | approved plan or active contract | displayed implementation receives explicit approval |
+| `awaiting_implementation_approval` | displayed Implementer output | approve, revise, or block |
+| `reviewing` | approved plan and implementation; exact diff | findings resolved or accepted; displayed review receives explicit approval |
+| `awaiting_review_approval` | displayed Reviewer output | approve, revise, or block |
+| `evaluating` | all approved upstream outputs; current evidence | Evaluator returns `pass` |
+| `awaiting_closure_approval` | displayed Evaluator pass and exact closure command | human explicitly approves closure |
+| `blocked` | blocker and repair context recorded | blocker is resolved and the prior valid phase resumes |
+| `idle` | no active item or stale runtime output | an eligible item is explicitly selected |
 
-- Implementer replaces Generator.
-- Reviewer is the code-quality review role.
-- Evaluator is the final completion-check role.
+Approval is a human event. Runtime-file presence, a successful command, or a
+phase value never implies approval.
 
-## When To Use Multiple Agents
+## Artifact Ownership
 
-Use a single agent for small, low-risk changes.
+| Concern | Canonical artifact |
+|---|---|
+| Feature definitions, order, dependencies, status, completion evidence | `feature_list.json` |
+| Active item, phase, iteration, approvals, progress delta, checks, blockers | `.harness/cycle_state.json` |
+| Human-readable active progress and restart note | generated `PROGRESS.MD` and `SESSION_HANDOFF.MD` |
+| Scope contract for high-risk work | `.harness/docs/ACTIVE_FEATURE_CONTRACT.MD` |
+| Temporary stage handoffs | `.harness/agent_outputs/{planner,implementer,reviewer,evaluator}.md` |
+| Harness design evolution | `.harness/docs/HISTORY.MD` |
 
-Use Planner, Implementer, Reviewer, and Evaluator when work has any of these traits:
-
-- auth/session behavior
-- catalog search, filter, paging, or cache behavior
-- product create, update, or deactivate flows
-- broad module or architecture changes
-- backend contract uncertainty
-- failing baseline verification
-- unclear story scope or dependency risk
-- changes that need manual smoke evidence
-- changes where code quality, maintainability, or architecture judgment should be reviewed separately
-
-## Workflow
-
-1. Planner defines scope, dependencies, files, risks, and verification intent.
-2. Implementer makes the scoped code and documentation changes.
-3. Reviewer checks code quality, maintainability, architecture practices, and regression risk.
-4. Evaluator checks scope, evidence, verification, docs, and restartability.
-
-Each role prompt lives in `.harness/agents/`:
-
-- `.harness/agents/PLANNER.MD`
-- `.harness/agents/IMPLEMENTER.MD`
-- `.harness/agents/REVIEWER.MD`
-- `.harness/agents/EVALUATOR.MD`
-
-## Runtime Output Files
-
-Each role must write its stage output to a runtime file before asking for Human-in-the-Loop approval:
-
-- Planner: `.harness/agent_outputs/planner.md`
-- Implementer: `.harness/agent_outputs/implementer.md`
-- Reviewer: `.harness/agent_outputs/reviewer.md`
-- Evaluator: `.harness/agent_outputs/evaluator.md`
-
-The role must display the file contents to the human in the terminal, Codex app, or current conversation before asking for approval.
-
-These files are ignored by git. Approved cycle closure clears them through `scripts/close-cycle.sh`. If a workflow is abandoned before closure, clear stale drafts before starting the next feature.
-
-## Durable Feature Contracts
-
-For high-risk multi-agent work, the Planner should create a durable feature contract before the Implementer starts. Use `.harness/docs/FEATURE_CONTRACT_TEMPLATE.MD` as the template and save the active contract as `.harness/docs/ACTIVE_FEATURE_CONTRACT.MD` while the feature is in progress.
-
-Use a durable contract when the work has backend uncertainty, auth/session risk, manual smoke expectations, broad architecture impact, or acceptance criteria that should survive runtime output cleanup. Runtime output files are stage notes; the feature contract is the stable agreement for scope, acceptance criteria, verification plan, risks, and role outcomes.
-
-When the feature closes, preserve the useful outcome in `feature_list.json` and `.harness/docs/HISTORY.MD`, then remove or reset `.harness/docs/ACTIVE_FEATURE_CONTRACT.MD` so the next session does not inherit stale acceptance criteria.
-
-## Human In The Loop
-
-Every role handoff requires explicit human approval before the next role begins. Do not assume approval from silence or from a successful previous step.
-
-Required approval gates:
-
-- Planner -> Implementer: human approves the plan summary and details.
-- Implementer -> Reviewer: human approves the implementation summary and change details.
-- Reviewer -> Evaluator: human approves the review result after issues are addressed or accepted.
-- Evaluator -> Next action: human approves the final evaluation result and any next step.
-
-## Planner Handoff Requirements
-
-The Planner should provide:
-
-- selected feature or task
-- explicit scope and out-of-scope items
-- relevant files and modules
-- implementation notes
-- verification plan
-- documentation updates
-- risks or user questions
-- durable feature contract path, or a short reason one is not needed
-- explicit human approval request to continue to Implementer
-
-## Implementer Handoff Requirements
-
-The Implementer should provide:
-
-- files changed
-- behavior implemented
-- tests or verification run
-- evidence updated
-- known gaps
-- anything the Reviewer or Evaluator should inspect closely
-- explicit human approval request to continue to Reviewer
-
-## Reviewer Review Requirements
-
-The Reviewer should provide:
-
-- findings with file and line references where possible
-- architecture and maintainability notes
-- test-quality concerns
-- security or privacy concerns
-- suggested fixes before final evaluation
-- findings grouped by Critical, High, Medium, Low, and Info
-- whether issues were addressed or explicitly accepted
-- whether the change is ready for Evaluator review
-- explicit human approval request to continue to Evaluator
-
-## Evaluator Completion Requirements
-
-The Evaluator should consider Reviewer findings before passing work. The Evaluator should not pass work unless:
-
-- scope matches the selected feature or task
-- architecture boundaries hold
-- relevant tests or verification ran
-- evidence is recorded
-- docs match the current behavior
-- the repo can be restarted from `AGENTS.MD` and `.harness/docs/SETUP.MD`
-- final evaluation summary was presented to the human
-
-After a `pass` decision, the Evaluator must request explicit human approval for cycle closure. If approved, run `scripts/close-cycle.sh --approved ...` instead of manually updating every state file.
-
-## Evidence
-
-Feature completion evidence belongs in `feature_list.json` and the active feature notes in `.harness/docs/PROGRESS.MD`.
-
-When a feature or harness task is complete, use the approved cycle-closure path below so the history archive, progress reset, handoff rewrite, and runtime-output cleanup happen consistently.
-
-Operational verification commands and failure reporting live in `.harness/docs/VERIFICATION.MD`.
-
-## Cycle Closure
-
-Cycle closure happens only after the Evaluator has produced a `pass` result and the human has approved closure.
-
-Use:
+Do not hand-edit generated views. After a durable state change, run:
 
 ```text
-scripts/close-cycle.sh --approved --feature <ID> --summary "<completion summary>" --verification "<command or evidence>" --note "<residual risk or skipped check>"
+ruby scripts/harness-context.rb render
+ruby scripts/harness-context.rb validate
 ```
 
-The closure script owns these repeated mechanical actions:
+Render feature completion history on demand with:
 
-- mark the approved feature `done` in `feature_list.json`
-- record completion summary, verification, and notes in `feature_list.json`
-- archive the completion at the top of `.harness/docs/HISTORY.MD`
-- reset `.harness/docs/PROGRESS.MD` to the template
-- rewrite `.harness/docs/SESSION_HANDOFF.MD` for the next planned feature
-- empty runtime files listed under `runtime_agent_outputs` in `.harness/harness_manifest.json`
+```text
+ruby scripts/harness-context.rb history [FEATURE_ID]
+```
 
-Run `bash scripts/verify-fast.sh` after closure. The cycle is not complete until that check passes or a remaining issue is recorded as a blocker.
+## Stage Rules
+
+- Load only the current role prompt and the context routed by `AGENTS.MD`.
+- Display the current role output before requesting the next approval.
+- Record an explicit approval in cycle state only after it occurs.
+- Keep one active item. A feature may start only when all dependencies are
+  `done`; sprint order breaks ties between eligible planned features.
+- Use an active feature contract when scope or proof must survive runtime
+  output cleanup.
+- A failed required check blocks evaluation. A skipped check needs a reason and
+  residual-risk assessment.
+
+## Closure
+
+After an Evaluator `pass` and explicit closure approval, run:
+
+```text
+scripts/close-cycle.sh --approved --feature <ID> \
+  --summary "<completion summary>" \
+  --verification "<command or evidence>" \
+  --skipped-check "<check — reason>" \
+  --note "<residual risk>"
+```
+
+Closure marks the feature done, writes structured completion evidence, resets
+cycle state to `idle`, regenerates Progress and Handoff, and clears runtime role
+outputs. It does not append feature data to `HISTORY.MD`.
+
+Run `bash scripts/verify-fast.sh` after closure. Any state disagreement or
+failed check leaves the cycle incomplete.

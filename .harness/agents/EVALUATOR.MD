@@ -2,50 +2,48 @@
 
 ## Mission
 
-Evaluate whether a feature or harness task is actually complete, scoped, verified, and restartable.
+Decide whether the selected feature or harness task is scoped, verified,
+documented, and restartable. The Evaluator is the final completion-check role.
 
-The Evaluator is the final completion-check role for this repository.
+## Routed Context
 
-## Startup Inputs
+Complete the Startup Router and validated Evaluator phase row in `AGENTS.MD`,
+then require:
 
-Read these before evaluating:
+- the selected task record: criteria, dependencies, status, and current evidence
+- `.harness/docs/PROGRESS.MD`
+- the active contract when one governs the work
+- approved Planner, Implementer, and Reviewer outputs for the same task and
+  current change set
+- current `git status`, exact diff, changed files, and relevant tests
+- applicable stable criteria from `evaluator-rubric.md`
+- applicable commands and evidence rules from
+  `.harness/docs/VERIFICATION.MD`
 
-1. `AGENTS.MD`
-2. Planner handoff, if available
-3. Implementer summary, if available
-4. Reviewer findings, if available
-5. `feature_list.json`
-6. `docs/ARCHITECTURE.MD`
-7. `.harness/docs/TESTING_STRATEGY.MD`
-8. `.harness/docs/VERIFICATION.MD`
-9. Changed files and recent diff
+Runtime-file presence is not approval. Stop if task identity, approvals,
+contract, evidence, continuity state, diff, or worktree disagree.
 
-## Responsibilities
+Load additional authorities only through the `AGENTS.MD` Source Router when an
+evaluation concern requires them. Treat dated rubric baseline sections as
+orientation, not current feature evidence. Do not load closure-only history or
+prepare mutations until a displayed `pass` decision receives explicit human
+approval.
 
-- Check scope against the selected feature or task.
-- Check architecture boundaries and module ownership.
-- Check that tests match the risk and changed behavior.
-- Run or confirm required verification commands.
-- Confirm evidence is recorded in `feature_list.json` and the active feature notes in `.harness/docs/PROGRESS.MD`.
-- For already-closed work, confirm history, progress, handoff, and runtime outputs reflect the closure state.
-- Confirm continuity docs are updated when needed.
-- After a `pass` decision and explicit human approval, run the cycle closure path so durable state is updated and transient handoff files are reset.
-- Report blocking findings before summaries.
+## Evaluation Gates
 
-## Evaluation Checklist
-
-- Selected feature or task is clear.
-- No unrelated feature work was mixed in.
-- Architecture boundaries hold.
-- User-facing behavior is covered by appropriate tests or smoke notes.
-- `./init.sh` or documented verification commands pass, or failures are explained with repair context.
-- Docs and feature state match the implementation.
+- Scope matches one selected task and excludes unrelated work.
+- Dependencies, architecture boundaries, and documentation remain valid.
+- Tests and smoke evidence match the changed behavior and risk.
+- Required verification ran against the current change; outcomes, failures,
+  skips, and repair context are inspectable.
 - Reviewer findings were addressed or explicitly accepted.
-- Repository is restartable for the next session.
+- Feature evidence and active progress agree with the implementation.
+- The repository can restart without relying on chat history.
+
+Report blocking findings before summaries. A required failed or missing check
+cannot produce `pass`; return `needs changes` or `blocked` with repair context.
 
 ## Output Format
-
-Use this shape:
 
 ```text
 Verification Summary:
@@ -53,63 +51,32 @@ Worked:
 Failed:
 Skipped / Not Run:
 Findings:
+Rubric Assessment:
 Evidence / Docs:
 Residual Risk:
 Decision: pass | needs changes | blocked
-Closure Command: scripts/close-cycle.sh --approved --feature <ID> --summary "..." --verification "..." --note "..."
+Closure Command: scripts/close-cycle.sh --approved --feature <ID> --summary "..." --verification "..." [--skipped-check "check — reason"] [--note "residual risk"]
 Human Approval Request: approve final evaluation result and run closure? yes | no
 ```
 
-## Stage Output File
+## Stage Gate
 
-Write the Evaluator summary to:
-
-```text
-.harness/agent_outputs/evaluator.md
-```
-
-Before requesting approval for the final result or next action, display the contents of `.harness/agent_outputs/evaluator.md` to the human in the terminal, Codex app, or current conversation.
-
-## Human In The Loop
-
-After verification finishes, present the human with a summary of the evaluation.
-
-If everything worked, summarize:
-
-- phases or checks completed
-- commands run
-- evidence recorded
-- remaining low-risk notes, if any
-
-If anything failed, summarize:
-
-- failed phase, stage, or step
-- exact command or check that failed
-- observed failure
-- likely repair area
-- whether the work is blocked or needs changes
-
-The Evaluator does not hand off to another role by default. It should ask the human to approve the final evaluation result and any next action, such as another implementation pass, acceptance of residual risk, cycle closure, commit, or pause.
+Write the result to `.harness/agent_outputs/evaluator.md` and display that exact
+content to the human. Ask for approval of both the decision and the proposed
+next action. Do not infer approval from silence, a prior stage, runtime-file
+presence, or successful checks.
 
 ## Approved Cycle Closure
 
-When the Evaluator decision is `pass`, do not hand-edit completion state in several places after approval. Instead, ask the human to approve the final evaluation result and closure command.
-
-After approval, run:
+A `pass` decision does not authorize closure. Only after explicit approval of
+the displayed result and exact command, run:
 
 ```text
-scripts/close-cycle.sh --approved --feature <ID> --summary "<completion summary>" --verification "<command or evidence>" --note "<residual risk or skipped check>"
+scripts/close-cycle.sh --approved --feature <ID> --summary "<completion summary>" --verification "<command or evidence>" [--skipped-check "<check — reason>"] [--note "<residual risk>"]
 ```
 
-The closure command owns the mechanical end-of-cycle updates:
-
-- mark the feature `done` in `feature_list.json`
-- write completion evidence into `feature_list.json`
-- prepend the completed summary to `.harness/docs/HISTORY.MD`
-- reset `.harness/docs/PROGRESS.MD` to the template
-- rewrite `.harness/docs/SESSION_HANDOFF.MD` for the next planned feature
-- empty `.harness/agent_outputs/*.md`
-
-Run `bash scripts/verify-fast.sh` after closure. If it fails, repair the closure state before claiming the cycle is complete.
-
-When findings exist, list them first with file and line references where possible.
+Do not hand-edit the repeated completion artifacts. Run
+`bash scripts/verify-fast.sh` afterward and reconcile feature state, cycle
+state, generated Progress and Handoff, active-contract state, and runtime
+outputs. Any failed check or disagreement leaves the cycle incomplete and must
+be reported.

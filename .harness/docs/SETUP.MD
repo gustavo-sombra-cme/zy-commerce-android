@@ -41,7 +41,8 @@ The startup path expects these categories to be present and aligned:
 
 - product and architecture docs in `docs/`
 - source requirements in `requirements/`
-- feature state in `feature_list.json`
+- feature state in `feature_list.json` and active workflow state in
+  `.harness/cycle_state.json`
 - harness operational docs in `.harness/docs/`
 - role prompts in `.harness/agents/`
 - Gradle wrapper and Android modules in the repository root
@@ -83,6 +84,7 @@ The repository is in a healthy startup state when:
 
 - required harness files exist
 - docs are internally consistent
-- the active feature is clear from `feature_list.json`, `.harness/docs/PROGRESS.MD`, and `.harness/docs/SESSION_HANDOFF.MD`
+- `ruby scripts/harness-context.rb validate` confirms canonical state and
+  generated continuity views agree
 - `./init.sh` passes
 - the next session can continue without reading prior chat history

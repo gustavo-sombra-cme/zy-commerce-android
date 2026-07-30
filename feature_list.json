@@ -1,13 +1,15 @@
 {
   "project": "zy-commerce-android",
   "artifact": "feature_list",
-  "version": 1,
+  "version": 3,
+  "schema_updated_on": "2026-07-29",
   "last_updated": "2026-07-08",
-  "source_documents": [
-    "requirements/mvp_requirements_ecommerce.md",
-    "requirements/ecommerce-android-plan.md",
-    "docs/ARCHITECTURE.MD"
-  ],
+  "authorities": {
+    "product_scope": "docs/PRODUCT.MD",
+    "business_rules": "requirements/mvp_requirements_ecommerce.md",
+    "story_acceptance": "requirements/ecommerce-android-plan.md",
+    "technical_design": "docs/ARCHITECTURE.MD"
+  },
   "status_values": [
     "planned",
     "in_progress",
@@ -52,9 +54,7 @@
         "story_points_without_ai": 5,
         "story_points_with_ai": 3
       },
-      "dependencies": [
-
-      ],
+      "dependencies": [],
       "screens": [
         "RegisterScreen"
       ],
@@ -66,16 +66,30 @@
         "Successful registration shows confirmation and next-step navigation",
         "Request/response mapping is covered by tests"
       ],
-      "implementation": {
+      "completion": {
         "completed_on": "2026-06-19",
         "summary": "Created Android Gradle scaffold, app module, core/domain/data/feature modules, and implemented registration flow through RegisterScreen, RegisterViewModel, RegisterUserUseCase, AuthRepository, Retrofit AuthApi, DTO mapping, and Hilt wiring.",
-        "verification": [
-          "JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew test",
-          "JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew lintDebug",
-          "JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew assembleDebug"
+        "checks": [
+          {
+            "command": "JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew test",
+            "outcome": "passed"
+          },
+          {
+            "command": "JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew lintDebug",
+            "outcome": "passed"
+          },
+          {
+            "command": "JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew assembleDebug",
+            "outcome": "passed"
+          }
         ],
-        "notes": [
-          "Registration posts email and password to POST /api/auth/users/register and maps userId/email response.",
+        "skipped_checks": [
+          {
+            "check": "Manual backend/emulator registration smoke",
+            "reason": "Not performed during the completion session."
+          }
+        ],
+        "residual_risks": [
           "Successful registration shows confirmation and navigates to the sign-in route placeholder; full sign-in implementation remains ST-03.",
           "Duplicate email UX is completed by ST-02."
         ]
@@ -105,18 +119,26 @@
         "User sees a readable error and remains on registration screen",
         "Field values are preserved for retry"
       ],
-      "implementation": {
+      "completion": {
         "completed_on": "2026-06-25",
         "summary": "Handled duplicate-email registration failures by mapping registration 409 Conflict responses to duplicate-email feedback, preserving entered form values, and rendering the message under the email field. Also mapped backend 400 validation errors for Email and Password to field-level registration errors.",
-        "verification": [
-          "./gradlew :data:auth:test :feature:auth:test",
-          "./init.sh"
+        "checks": [
+          {
+            "command": "./gradlew :data:auth:test :feature:auth:test",
+            "outcome": "passed"
+          },
+          {
+            "command": "./init.sh",
+            "outcome": "passed"
+          }
         ],
-        "notes": [
-          "Repository tests cover 409 conflict mapping and 400 validation payload parsing.",
-          "RegisterViewModel tests cover duplicate-email feedback, preserved form values, and field-level backend validation feedback.",
-          "Manual backend/emulator smoke testing was not run; automated repository and ViewModel coverage was used for this pass."
-        ]
+        "skipped_checks": [
+          {
+            "check": "Manual backend/emulator smoke",
+            "reason": "Automated repository and ViewModel coverage was used for this pass."
+          }
+        ],
+        "residual_risks": []
       }
     },
     {
@@ -144,17 +166,26 @@
         "JWT session is stored securely on device",
         "Authenticated app flow becomes available after login"
       ],
-      "implementation": {
+      "completion": {
         "completed_on": "2026-06-26",
-        "summary": "Implemented the first pass of sign-in across domain, data, storage, app navigation, and feature-auth, including secure persisted session restore via splash flow.",
-        "verification": [
-          "JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew :domain:auth:test :data:auth:test :feature:auth:test",
-          "./init.sh"
+        "summary": "Implemented sign-in across domain, data, storage, app navigation, and feature-auth, including persisted session restore and invalid persisted-session recovery through the splash flow.",
+        "checks": [
+          {
+            "command": "JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew :domain:auth:test :data:auth:test :feature:auth:test",
+            "outcome": "passed"
+          },
+          {
+            "command": "./init.sh",
+            "outcome": "passed"
+          }
         ],
-        "notes": [
-          "Manual backend or emulator smoke testing has not been rerun yet for sign-in happy path or session restoration.",
-          "Reviewer and evaluator passes completed, and the current implementation was accepted with low residual risk.",
-          "Session restore now clears unreadable or malformed persisted session data and falls back to the sign-in flow.",
+        "skipped_checks": [
+          {
+            "check": "Manual backend/emulator sign-in and session-restore smoke",
+            "reason": "Not rerun during the completion session."
+          }
+        ],
+        "residual_risks": [
           "The authenticated placeholder copy in MainActivity was accepted as temporary scaffolding for later protected-action stories.",
           "Sign-in failure specificity and protected-action gating remain separate follow-up stories ST-04 and ST-16."
         ]
@@ -184,15 +215,30 @@
         "Inactive account shows clear error",
         "Error mapping is covered by unit or integration tests"
       ],
-      "implementation": {
+      "completion": {
         "completed_on": "2026-06-29",
         "summary": "Delivered clear sign-in failure messaging for invalid credentials and inactive accounts, with repository and ViewModel coverage for the login error paths.",
-        "verification": [
-          "JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew :domain:auth:test :data:auth:test :feature:auth:test; JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./init.sh; bash scripts/verify-fast.sh"
+        "checks": [
+          {
+            "command": "JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew :domain:auth:test :data:auth:test :feature:auth:test",
+            "outcome": "passed"
+          },
+          {
+            "command": "JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./init.sh",
+            "outcome": "passed"
+          },
+          {
+            "command": "bash scripts/verify-fast.sh",
+            "outcome": "passed"
+          }
         ],
-        "notes": [
-          "Manual backend or emulator smoke testing for invalid-credentials and inactive-account flows was not run."
-        ]
+        "skipped_checks": [
+          {
+            "check": "Manual backend/emulator invalid-credentials and inactive-account smoke",
+            "reason": "Not run during the completion session."
+          }
+        ],
+        "residual_risks": []
       }
     },
     {
@@ -219,15 +265,30 @@
         "Profile shows user id and email",
         "Invalid session redirects user safely to sign-in"
       ],
-      "implementation": {
+      "completion": {
         "completed_on": "2026-07-08",
         "summary": "Implemented current-profile retrieval and display for signed-in users, including bearer-authenticated GET /api/auth/users/me, profile UI routing, invalid-session recovery to sign-in, and focused domain/data/feature tests.",
-        "verification": [
-          "PASS: JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew :domain:auth:test :data:auth:test :feature:auth:test; PASS: ./init.sh; PASS: bash scripts/verify-fast.sh"
+        "checks": [
+          {
+            "command": "JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ./gradlew :domain:auth:test :data:auth:test :feature:auth:test",
+            "outcome": "passed"
+          },
+          {
+            "command": "./init.sh",
+            "outcome": "passed"
+          },
+          {
+            "command": "bash scripts/verify-fast.sh",
+            "outcome": "passed"
+          }
         ],
-        "notes": [
-          "Manual backend/emulator smoke was not run; profile behavior is covered by focused tests and standard Gradle verification."
-        ]
+        "skipped_checks": [
+          {
+            "check": "Manual backend/emulator profile smoke",
+            "reason": "Profile behavior was covered by focused tests and standard Gradle verification."
+          }
+        ],
+        "residual_risks": []
       }
     },
     {
@@ -240,9 +301,7 @@
         "story_points_without_ai": 5,
         "story_points_with_ai": 3
       },
-      "dependencies": [
-
-      ],
+      "dependencies": [],
       "screens": [
         "CatalogScreen"
       ],
@@ -506,9 +565,7 @@
         "CreateProductScreen",
         "EditProductScreen"
       ],
-      "backend_endpoints": [
-
-      ],
+      "backend_endpoints": [],
       "definition_of_done": [
         "Unsigned user cannot enter protected product-management flows",
         "Protected action redirects or prompts for sign-in",

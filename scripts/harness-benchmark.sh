@@ -37,20 +37,7 @@ else
   echo "[gradle] OK: Gradle wrapper present"
 fi
 
-feature_state="$(python3 - <<'PY2'
-import json
-from pathlib import Path
-
-data = json.loads(Path('feature_list.json').read_text())
-features = data['features']
-active = [feature for feature in features if feature['status'] == 'in_progress']
-selected = active[0] if active else next((feature for feature in features if feature['status'] == 'planned'), None)
-if selected:
-    print('|'.join([selected['id'], selected['name'], selected['epic'], 'active' if active else 'next']))
-else:
-    print('|||')
-PY2
-)"
+feature_state="$(ruby scripts/harness-context.rb select)"
 IFS='|' read -r selected_id selected_name selected_epic selected_kind <<< "$feature_state"
 if [[ -n "$selected_id" ]]; then
   echo "[scope] OK: ${selected_kind} feature is ${selected_id} - ${selected_name} (${selected_epic})"

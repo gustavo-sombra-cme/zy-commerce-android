@@ -30,31 +30,14 @@ for file in "${required_files[@]}"; do
   fi
 done
 
-feature_state="$(python3 - <<'PY2'
-import json
-from pathlib import Path
+if ruby scripts/harness-context.rb validate; then
+  echo "[OK] Canonical state and generated continuity views are synchronized"
+else
+  echo "[FAIL] Structured harness state validation failed"
+  issues=$((issues + 1))
+fi
 
-data = json.loads(Path('feature_list.json').read_text())
-features = data['features']
-active = [feature['id'] for feature in features if feature['status'] == 'in_progress']
-done = [feature['id'] for feature in features if feature['status'] == 'done']
-next_feature = next((feature for feature in features if feature['status'] == 'planned'), None)
-active_dependencies = []
-for feature in features:
-    if feature['id'] in active:
-        active_dependencies.extend(feature.get('dependencies', []))
-next_dependencies = next_feature.get('dependencies', []) if next_feature else []
-print('|'.join([
-    ','.join(active),
-    str(len(active)),
-    next_feature['id'] if next_feature else '',
-    next_feature['name'] if next_feature else '',
-    ','.join(done),
-    ','.join(active_dependencies),
-    ','.join(next_dependencies),
-]))
-PY2
-)"
+feature_state="$(ruby scripts/harness-context.rb cleanup-state)"
 IFS='|' read -r active_ids_csv in_progress_count next_planned_id next_planned_name done_ids_csv active_dependency_ids_csv next_dependency_ids_csv <<< "$feature_state"
 
 contains_csv() {
@@ -63,87 +46,9 @@ contains_csv() {
   [[ ",$csv," == *",$needle,"* ]]
 }
 
-if [[ "$in_progress_count" -le 1 ]]; then
-  echo "[OK] In-progress feature count: $in_progress_count"
-else
-  echo "[FAIL] More than one in-progress feature found: $in_progress_count"
-  issues=$((issues + 1))
-fi
-
-progress_state="$(python3 - <<'PY2'
-from pathlib import Path
-
-text = Path('.harness/docs/PROGRESS.MD').read_text().splitlines()
-feature_id = ''
-status = ''
-for line in text:
-    if line.startswith('- Feature or task ID:'):
-        feature_id = line.split(':', 1)[1].strip()
-    if line.startswith('- Status:'):
-        status = line.split(':', 1)[1].strip().strip('`')
-print(f'{feature_id}|{status}')
-PY2
-)"
-IFS='|' read -r progress_id progress_status <<< "$progress_state"
-
-handoff_state="$(python3 - <<'PY2'
-from pathlib import Path
-
-text = Path('.harness/docs/SESSION_HANDOFF.MD').read_text().splitlines()
-active = ''
-next_planned = ''
-for index, line in enumerate(text):
-    if line == '## Active Feature' and index + 2 < len(text):
-        active = text[index + 2].removeprefix('- ').replace('`', '').strip()
-    if line == '## Next Planned Feature' and index + 2 < len(text):
-        next_planned = text[index + 2].removeprefix('- ').replace('`', '').strip()
-print(f'{active}|{next_planned}')
-PY2
-)"
-IFS='|' read -r handoff_active handoff_next <<< "$handoff_state"
-
-if [[ "$in_progress_count" -eq 1 ]]; then
-  active_id="$active_ids_csv"
-  if [[ -z "$progress_id" ]]; then
-    echo "[FAIL] feature_list.json shows active feature $active_id but PROGRESS.MD has no active feature ID"
-    issues=$((issues + 1))
-  elif [[ "$progress_id" != "$active_id" ]]; then
-    echo "[FAIL] Active feature mismatch: feature_list.json=$active_id, PROGRESS.MD=$progress_id"
-    issues=$((issues + 1))
-  else
-    echo "[OK] PROGRESS.MD active feature matches feature_list.json: $active_id"
-  fi
-
-  if [[ "$handoff_active" != "$active_id" && "$handoff_active" != "$active_id "* ]]; then
-    echo "[FAIL] SESSION_HANDOFF.MD active feature does not match feature_list.json: expected $active_id, found '$handoff_active'"
-    issues=$((issues + 1))
-  else
-    echo "[OK] SESSION_HANDOFF.MD active feature matches feature_list.json: $active_id"
-  fi
-else
-  if [[ -n "$progress_id" ]] || [[ -n "$progress_status" && "$progress_status" != "planned | in_progress | blocked | done" ]]; then
-    echo "[WARN] No active feature in feature_list.json, but PROGRESS.MD is not at the template state"
-    warnings=$((warnings + 1))
-  else
-    echo "[OK] PROGRESS.MD is at template state with no active feature"
-  fi
-
-  handoff_active_normalized="$(printf "%s" "$handoff_active" | tr '[:upper:]' '[:lower:]')"
-  if [[ -z "$handoff_active_normalized" || "$handoff_active_normalized" == "none" || "$handoff_active_normalized" == "none." || "$handoff_active_normalized" == "none currently active" || "$handoff_active_normalized" == "none currently active." ]]; then
-    echo "[OK] SESSION_HANDOFF.MD reports no active feature"
-  else
-    echo "[FAIL] SESSION_HANDOFF.MD reports an active feature even though feature_list.json has none: '$handoff_active'"
-    issues=$((issues + 1))
-  fi
-
-  if [[ -n "$next_planned_id" ]]; then
-    if [[ "$handoff_next" == "$next_planned_id" || "$handoff_next" == "$next_planned_id "* ]]; then
-      echo "[OK] SESSION_HANDOFF.MD next planned feature matches feature_list.json: $next_planned_id"
-    else
-      echo "[FAIL] Next planned feature mismatch: feature_list.json=$next_planned_id, SESSION_HANDOFF.MD='$handoff_next'"
-      issues=$((issues + 1))
-    fi
-  fi
+echo "[OK] In-progress feature count: $in_progress_count"
+if [[ -n "$next_planned_id" ]]; then
+  echo "[OK] Next dependency-eligible feature: $next_planned_id $next_planned_name"
 fi
 
 base_url_state="$(python3 - <<'PY2'

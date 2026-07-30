@@ -6,28 +6,33 @@ cd "$(dirname "$0")/.."
 usage() {
   cat <<'USAGE'
 Usage:
-  scripts/close-cycle.sh --approved --feature ST-04 --summary "..." \
-    --verification "./gradlew :feature:auth:test" \
-    --note "Manual backend smoke skipped; targeted tests covered this pass."
+  scripts/close-cycle.sh --approved --feature ST-06 --summary "..." \
+    --verification "./gradlew :feature:catalog:test" \
+    --skipped-check "Manual emulator smoke — backend unavailable" \
+    --note "Residual risk accepted by the evaluator."
 
 Required:
-  --approved          Confirms the human approved the Evaluator pass and closure.
-  --feature ID        Feature ID to mark done.
-  --summary TEXT      Completion summary for feature_list.json, HISTORY, and handoff.
+  --approved             Confirms explicit human approval of Evaluator closure.
+  --feature ID           Feature ID to mark done.
+  --summary TEXT         Durable completion summary.
+  --verification TEXT    Passed command or evidence. Repeatable.
 
 Optional:
-  --verification TEXT Add a verification command or result. Repeatable.
-  --note TEXT         Add a completion note or residual risk. Repeatable.
-  --next-step TEXT    Override the recommended next step in SESSION_HANDOFF.MD.
+  --skipped-check TEXT   Skipped check and reason. Repeatable.
+  --note TEXT            Residual risk or durable completion note. Repeatable.
+  --next-step TEXT       Override the generated idle-cycle next action.
 USAGE
 }
 
 ruby -rjson -rdate -e '
+require File.expand_path("scripts/harness-context.rb")
+
 args = ARGV.dup
 approved = false
 feature_id = nil
 summary = nil
 verification = []
+skipped_checks = []
 notes = []
 next_step_override = nil
 
@@ -42,6 +47,8 @@ until args.empty?
     summary = args.shift
   when "--verification"
     verification << args.shift
+  when "--skipped-check"
+    skipped_checks << args.shift
   when "--note"
     notes << args.shift
   when "--next-step"
@@ -54,21 +61,18 @@ until args.empty?
   end
 end
 
-unless approved && feature_id && summary
-  warn "Missing required --approved, --feature, or --summary."
+unless approved && feature_id && summary && !verification.empty?
+  warn "Missing required --approved, --feature, --summary, or --verification."
   exit 2
 end
 
 today = Date.today.iso8601
-feature_path = "feature_list.json"
-progress_path = ".harness/docs/PROGRESS.MD"
-history_path = ".harness/docs/HISTORY.MD"
-handoff_path = ".harness/docs/SESSION_HANDOFF.MD"
-manifest_path = ".harness/harness_manifest.json"
-
-feature_data = JSON.parse(File.read(feature_path))
+feature_data = HarnessContext.feature_data
+cycle_data = HarnessContext.cycle_data
 features = feature_data.fetch("features")
 feature = features.find { |item| item.fetch("id") == feature_id }
+cycle = cycle_data.fetch("cycle")
+
 unless feature
   warn "Feature not found in feature_list.json: #{feature_id}"
   exit 1
@@ -79,157 +83,104 @@ unless feature.fetch("status") == "in_progress"
   exit 1
 end
 
+unless cycle["id"] == feature_id
+  warn "Active cycle #{cycle["id"].inspect} does not match #{feature_id}."
+  exit 1
+end
+
+unless cycle["phase"] == "awaiting_closure_approval"
+  warn "Cycle must be awaiting_closure_approval before closure. Current phase: #{cycle["phase"]}"
+  exit 1
+end
+
 feature["status"] = "done"
-feature["implementation"] = {
+feature["completion"] = {
   "completed_on" => today,
   "summary" => summary,
-  "verification" => verification,
-  "notes" => notes
+  "checks" => verification.map do |command|
+    { "command" => command, "outcome" => "passed" }
+  end,
+  "skipped_checks" => skipped_checks.map do |item|
+    check, reason = item.split(/\s+[—-]\s+/, 2)
+    {
+      "check" => check,
+      "reason" => reason || "Reason included in closure note."
+    }
+  end,
+  "residual_risks" => notes
 }
 feature_data["last_updated"] = today
 
-File.write(feature_path, JSON.pretty_generate(feature_data) + "\n")
+cycle_data["updated_on"] = today
+cycle.replace(
+  "kind" => nil,
+  "id" => nil,
+  "name" => nil,
+  "phase" => "idle",
+  "iteration" => 0,
+  "started_on" => nil,
+  "last_updated_on" => today,
+  "contract_path" => nil,
+  "approvals" => {
+    "planner" => nil,
+    "implementer" => nil,
+    "reviewer" => nil,
+    "evaluator" => nil,
+    "closure" => nil
+  },
+  "progress" => {
+    "completed" => [],
+    "remaining" => [],
+    "blockers" => [],
+    "next_action" => next_step_override
+  },
+  "verification" => {
+    "checks" => [],
+    "skipped_checks" => []
+  }
+)
 
-next_feature = features.find { |item| item.fetch("status") == "planned" }
-next_label = next_feature ? "#{next_feature.fetch("id")} #{next_feature.fetch("name")}" : "None currently planned"
-next_step = next_step_override || (next_feature ? "Plan and implement `#{next_feature.fetch("id")}` #{next_feature.fetch("name")}." : "Review backlog and choose the next planned feature.")
-
-progress_template = <<~PROGRESS
-  # PROGRESS.MD
-
-  This file is for the active feature or active harness task only.
-
-  When the active work is complete:
-
-  1. get an Evaluator `pass` decision and explicit human approval for closure
-  2. keep the durable completion evidence in `feature_list.json`
-  3. run `scripts/close-cycle.sh --approved ...` so history, handoff, progress, and runtime outputs are updated together
-
-  ## Active Item
-
-  - Feature or task ID:
-  - Feature or task name:
-  - Status:
-  - Started on:
-  - Last updated on:
-
-  ## Scope
-
-  - In scope:
-  - Out of scope:
-
-  ## Progress Summary
-
-  - Completed in this active item:
-  - Remaining work:
-  - Blockers or risks:
-
-  ## Verification
-
-  - Commands run:
-  - Results:
-  - Skipped checks:
-
-  ## Handoff Notes
-
-  - Next recommended step:
-  - Files or modules likely to change next:
-  - Notes for the next session:
-PROGRESS
-
-history = File.read(history_path)
-verification_lines = verification.empty? ? ["- Not recorded."] : verification.map { |item| "- `#{item}`" }
-note_lines = notes.empty? ? ["- None."] : notes.map { |item| "- #{item}" }
-archive = <<~ARCHIVE
-  ### #{today} — #{feature_id} #{feature.fetch("name")}
-
-  Completed:
-
-  - #{summary}
-
-  Validation:
-
-  #{verification_lines.join("\n")}
-
-  Notes:
-
-  #{note_lines.join("\n")}
-
-  Next feature:
-
-  - #{next_label}
-
-ARCHIVE
-
-if history.include?("## Archived History\n\n")
-  history = history.sub("## Archived History\n\n", "## Archived History\n\n#{archive}")
-else
-  history = history + "\n\n#{archive}"
+errors = HarnessContext.validate(
+  feature_data: feature_data,
+  cycle_data: cycle_data,
+  compare_views: false
+)
+unless errors.empty?
+  errors.each { |error| warn "Closure validation failed: #{error}" }
+  exit 1
 end
 
-handoff_verification_lines = verification.empty? ? ["- Not recorded."] : verification.map { |item| "- `#{item}`" }
-handoff_note_lines = notes.empty? ? ["- No residual risks recorded."] : notes.map { |item| "- #{item}" }
-handoff = <<~HANDOFF
-  # SESSION_HANDOFF.MD
+progress = HarnessContext.render_progress(
+  feature_data: feature_data,
+  cycle_data: cycle_data
+)
+handoff = HarnessContext.render_handoff(
+  feature_data: feature_data,
+  cycle_data: cycle_data
+)
 
-  This file is a short restart note for the next session only.
+HarnessContext.atomic_write(
+  HarnessContext::FEATURE_PATH,
+  JSON.pretty_generate(feature_data) + "\n"
+)
+HarnessContext.atomic_write(
+  HarnessContext::CYCLE_PATH,
+  JSON.pretty_generate(cycle_data) + "\n"
+)
+HarnessContext.atomic_write(HarnessContext::PROGRESS_PATH, progress)
+HarnessContext.atomic_write(HarnessContext::HANDOFF_PATH, handoff)
 
-  Keep it compact. Put durable completion history in `.harness/docs/HISTORY.MD` in newest-first order, active-item detail in `.harness/docs/PROGRESS.MD`, and feature state plus evidence in `feature_list.json`.
-
-  ## Current Objective
-
-  - #{next_step}
-
-  ## Current Status
-
-  - `#{feature_id}` accepted and closed out; ready for the next feature.
-
-  ## Active Feature
-
-  - None.
-
-  ## Next Planned Feature
-
-  - #{next_label}
-
-  ## What Changed Most Recently
-
-  - #{summary}
-  - Ran approved cycle closure to update `feature_list.json`, `.harness/docs/HISTORY.MD`, `.harness/docs/PROGRESS.MD`, and `.harness/docs/SESSION_HANDOFF.MD`.
-  - Cleared runtime agent outputs after approved Evaluator closure.
-
-  ## Verification Snapshot
-
-  #{handoff_verification_lines.join("\n")}
-
-  ## Blockers / Risks
-
-  #{handoff_note_lines.join("\n")}
-
-  ## Recommended Next Step
-
-  - #{next_step}
-
-  ## Files Likely Needed Next
-
-  - `feature_list.json`
-  - `.harness/docs/PROGRESS.MD`
-  - `.harness/docs/HISTORY.MD`
-  - `.harness/docs/SESSION_HANDOFF.MD`
-HANDOFF
-
-File.write(progress_path, progress_template)
-File.write(history_path, history)
-File.write(handoff_path, handoff)
-
-manifest = JSON.parse(File.read(manifest_path))
+manifest = JSON.parse(File.read(".harness/harness_manifest.json"))
 manifest.fetch("runtime_agent_outputs").each do |path|
   File.write(path, "") if File.exist?(path)
 end
 
+next_feature = HarnessContext.next_eligible_feature(feature_data)
+next_label = next_feature ? "#{next_feature.fetch("id")} #{next_feature.fetch("name")}" : "None currently eligible"
+
 puts "Closed #{feature_id}: #{feature.fetch("name")}"
-puts "Next planned feature: #{next_label}"
-puts "Updated feature_list.json, HISTORY.MD, SESSION_HANDOFF.MD, PROGRESS.MD, and runtime agent outputs."
+puts "Next eligible feature: #{next_label}"
+puts "Updated structured feature/cycle state, regenerated Progress and Handoff, and cleared runtime agent outputs."
 ' -- "$@" || {
   status=$?
   if [[ "$status" -eq 2 ]]; then
