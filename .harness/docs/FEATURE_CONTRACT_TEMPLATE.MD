@@ -1,6 +1,9 @@
 # FEATURE_CONTRACT_TEMPLATE.MD - ZY-Commerce Android
 
-Use this template only for high-risk multi-agent work. Copy it to `.harness/docs/ACTIVE_FEATURE_CONTRACT.MD` before implementation starts, fill it during planning, and keep it current until closure.
+Use this template when a mandatory lifecycle work item needs a durable scope,
+acceptance, verification, risk, or role-outcome contract. Copy it to
+`.harness/docs/ACTIVE_FEATURE_CONTRACT.MD` before implementation starts, fill it
+during planning, and keep it current until closure.
 
 Runtime role outputs in `.harness/agent_outputs/` are temporary stage notes. The active feature contract is the durable agreement for scope, acceptance criteria, verification, risks, and role outcomes.
 

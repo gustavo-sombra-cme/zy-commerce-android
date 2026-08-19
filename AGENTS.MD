@@ -18,6 +18,10 @@ not a list of files to load into context.
   source documents, and the worktree.
 - Completion requires current evidence, Evaluator pass, explicit human
   approval, approved closure, and a restartable repository.
+- Every Task, Bug, User Story, Tech Story, feature, and harness-task work item
+  must use the full Analysis → Planning → Breakdown → Coding → Reviewer →
+  Evaluator → Cleanup cycle. No single-agent shortcut or conditional role
+  separation is allowed for those work items.
 
 ## Startup Router
 
@@ -32,8 +36,8 @@ not a list of files to load into context.
    - only the selected feature and dependency records, preferably through
      `ruby scripts/harness-context.rb feature <ID>`
 5. When working on a Task, Bug, User Story, Tech Story, feature, or harness
-   task, use `.harness/skills/ai-sdlc-workflow/SKILL.MD` to orchestrate
-   lifecycle context and gate progression.
+   task, use `.harness/skills/ai-sdlc-workflow/SKILL.MD` to orchestrate the
+   mandatory full lifecycle and gate progression.
 6. Before modifying files, run `bash scripts/verify-fast.sh` and reconcile the
    selected feature, dependencies, continuity files, runtime outputs, and
    worktree. Treat warnings or disagreement as blocking.

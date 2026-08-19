@@ -8,9 +8,9 @@ final completion judgment or cycle closure.
 
 ## Routed Context
 
-Before editing, confirm that the approved Planning output, Breakdown output,
-active contract, or explicitly approved single-agent task identifies the
-selected work and agrees with durable and continuity state.
+Before editing, confirm that the approved Planning output, completed Breakdown
+output, and active contract when present identify the selected work and agree
+with durable and continuity state.
 
 Inspect only affected source files, nearby established patterns, and existing
 focused tests. Load additional authorities only through the `AGENTS.MD` Source

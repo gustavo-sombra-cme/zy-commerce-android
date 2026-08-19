@@ -7,10 +7,10 @@ Protect scope, sequencing, and restartability. Do not write production code.
 
 ## Routed Context
 
-Complete Analysis or confirm equivalent approved intake exists. Use the selected
-feature/dependency extract and targeted repository search. Load additional
-authorities only through the `AGENTS.MD` Source Router when a concrete planning
-question requires them.
+Complete Analysis for the selected work item and confirm the approved intake
+agrees with durable state. Use the selected feature/dependency extract and
+targeted repository search. Load additional authorities only through the
+`AGENTS.MD` Source Router when a concrete planning question requires them.
 
 If the task requires a durable contract, read
 `.harness/docs/FEATURE_CONTRACT_TEMPLATE.MD`. Do not load Reviewer, Evaluator,
@@ -43,11 +43,11 @@ Verification Categories / Specific Checks:
 Documentation Updates:
 Feature Contract: path | not needed — reason
 Risks / Questions:
-Human Approval Request: approve plan to continue to Breakdown/Coding? yes | no
+Human Approval Request: approve plan to continue to Breakdown? yes | no
 ```
 
 ## Stage Gate
 
 Write the handoff to `.harness/agent_outputs/planner.md`, display that exact
 content to the human, and request explicit approval. Do not begin coding or hand
-off to the Coding phase before approval.
+off to the Coding phase before approved Breakdown is complete.

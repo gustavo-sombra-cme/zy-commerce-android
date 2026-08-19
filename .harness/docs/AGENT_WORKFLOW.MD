@@ -7,10 +7,11 @@ behavior, output formats, and lifecycle context routing for SDLC work live in
 `.harness/skills/ai-sdlc-workflow/`. `AGENTS.MD` owns only repository-wide
 startup safety and source authority routing.
 
-Use one agent for a small, low-risk, explicitly scoped task. Use the full
-Analysis → Planning → Breakdown → Coding → Reviewer → Evaluator → Cleanup cycle
-for Task, Bug, User Story, Tech Story, feature, and harness-task work when risk,
-ambiguity, code quality risk, or blast radius justifies role separation.
+Every Task, Bug, User Story, Tech Story, feature, and harness-task work item
+must use the full Analysis → Planning → Breakdown → Coding → Reviewer →
+Evaluator → Cleanup cycle. Small size, low risk, explicit scope, limited
+ambiguity, low code-quality risk, or limited blast radius never authorizes a
+single-agent shortcut or skipped role separation for those work items.
 
 ## State Machine
 
@@ -37,7 +38,7 @@ phase value never implies approval.
 | Feature definitions, order, dependencies, status, completion evidence | `feature_list.json` |
 | Active item, phase, iteration, approvals, progress delta, checks, blockers | `.harness/cycle_state.json` |
 | Human-readable active progress and restart note | generated `PROGRESS.MD` and `SESSION_HANDOFF.MD` |
-| Scope contract for high-risk work | `.harness/docs/ACTIVE_FEATURE_CONTRACT.MD` |
+| Scope contract when durable scope/evidence tracking is required | `.harness/docs/ACTIVE_FEATURE_CONTRACT.MD` |
 | Temporary stage handoffs | `.harness/agent_outputs/{planner,implementer,reviewer,evaluator}.md` |
 | Harness design evolution | `.harness/docs/HISTORY.MD` |
 

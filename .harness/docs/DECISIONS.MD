@@ -116,11 +116,11 @@ Reason: Features can appear done while compile, lint, unit behavior, integration
 
 Coverage expectations live in `.harness/docs/TESTING_STRATEGY.MD`. Evidence format and verification commands live in `.harness/docs/VERIFICATION.MD`.
 
-## D-010 — Use Multi-Agent Roles For Risky Work
+## D-010 — Require Full Lifecycle For Work Items
 
-Decision: Use a single agent by default. Introduce explicit Planner, Implementer, Reviewer, and Evaluator roles when feature risk, complexity, or code-quality risk justifies it.
+Decision: Every Task, Bug, User Story, Tech Story, feature, and harness-task work item must use the full Analysis → Planning → Breakdown → Coding → Reviewer → Evaluator → Cleanup cycle. Do not use a single-agent default, and do not make role separation conditional on size, risk, scope clarity, ambiguity, code-quality risk, or blast radius.
 
-Reason: Role separation is useful for auth and session work, catalog pagination or filtering, product write flows, backend contract uncertainty, broad refactors, and failing verification.
+Reason: Consistent role separation keeps scope, implementation evidence, review findings, evaluation decisions, closure approval, and restartability inspectable for all work items, including small and explicitly scoped changes.
 
 Operational workflow lives in `.harness/docs/AGENT_WORKFLOW.MD`. Role prompts live in `.harness/agents/`. Runtime handoff outputs live under `.harness/agent_outputs/`.
 

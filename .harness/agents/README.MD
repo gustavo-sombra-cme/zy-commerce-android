@@ -8,6 +8,11 @@ Task, Bug, User Story, Tech Story, feature, and harness-task lifecycle work. The
 skill owns context routing and the canonical Analysis, Planning, Breakdown,
 Coding, and Cleanup phase guidance.
 
+Every Task, Bug, User Story, Tech Story, feature, and harness-task work item
+must pass through the full lifecycle and explicit Reviewer and Evaluator gates.
+The compatibility wrappers in this folder are not standalone shortcuts for work
+items.
+
 Roles:
 
 - `PLANNER.MD`: compatibility wrapper for

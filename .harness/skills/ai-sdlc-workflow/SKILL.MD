@@ -6,6 +6,14 @@ Orchestrate lifecycle work for Task, Bug, User Story, Tech Story, feature, and
 harness-task items. This skill owns SDLC context routing and phase progression;
 `AGENTS.MD` remains the repository-wide startup and source-authority router.
 
+Every Task, Bug, User Story, Tech Story, feature, and harness-task work item
+must use the full Analysis → Planning → Breakdown → Coding → Reviewer →
+Evaluator → Cleanup cycle, regardless of size, risk, scope clarity, ambiguity,
+code-quality risk, or blast radius. Do not use a single-agent shortcut or
+conditional role separation for those work items. Non-work-item questions and
+diagnostics may remain outside the lifecycle only when they do not perform or
+resume a work item.
+
 ## Startup
 
 1. Complete the `AGENTS.MD` Startup Router and required pre-edit verification.
@@ -34,12 +42,13 @@ collapse them into this skill.
 ## Phase Selection
 
 - If no item is selected, start with Analysis.
-- If scope is understood but not approved, continue with Planning and, when
-  needed, Breakdown.
-- If a plan or active contract is approved, continue with Coding.
-- If coding output is approved, enter Reviewer.
-- If review output is approved, enter Evaluator.
-- If Evaluator passed and the exact closure command is approved, run Cleanup.
+- After Analysis establishes an eligible work item, continue with Planning.
+- After Planning output receives explicit approval, continue with Breakdown.
+- After Breakdown is complete and agrees with the approved plan, continue with
+  Coding.
+- After Coding output receives explicit approval, enter Reviewer.
+- After Reviewer output receives explicit approval, enter Evaluator.
+- After Evaluator passes and the exact closure command is approved, run Cleanup.
 
 A requested later phase does not bypass missing approvals, dependency checks,
 required artifacts, or current evidence.
@@ -48,4 +57,6 @@ required artifacts, or current evidence.
 
 Legacy `.harness/agents/PLANNER.MD` and `.harness/agents/IMPLEMENTER.MD` files
 are compatibility wrappers. Canonical planning and coding guidance lives in this
-skill.
+skill. Do not use either wrapper as a standalone route for Task, Bug, User
+Story, Tech Story, feature, or harness-task work; route those work items through
+the mandatory full lifecycle above.

@@ -2,9 +2,10 @@
 
 ## Mission
 
-Convert an approved plan or clearly bounded task into implementation units with
-dependencies, effort, and pass structure. Use this phase when work needs more
-granularity than a single direct coding pass.
+Convert the approved plan for the selected work item into implementation units
+with dependencies, effort, and pass structure. This phase is mandatory before
+Coding for every Task, Bug, User Story, Tech Story, feature, and harness-task
+work item.
 
 ## Routed Context
 
@@ -17,7 +18,7 @@ needed to split the work safely. Load additional authorities through the
 
 - Split work into ordered tasks with dependency relationships.
 - Estimate complexity and effort at a practical level: small, medium, large, or
-  blocked.
+  blocked. A small estimate does not allow skipping any lifecycle phase or gate.
 - Decide whether one implementation pass is sufficient or multiple Coding passes
   are safer.
 - Identify which tasks require tests, docs, generated-view refresh, backend
