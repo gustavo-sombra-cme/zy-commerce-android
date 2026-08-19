@@ -18,6 +18,15 @@ The full pre-normalization mixed archive remains recoverable at
 
 ## Harness Decisions
 
+### 2026-08-19 — SDLC Skill Orchestration
+
+- Moved phase/workload-specific routing out of `AGENTS.MD` and into
+  `.harness/skills/ai-sdlc-workflow/`.
+- Added canonical Analysis, Planning, Breakdown, Coding, and Cleanup phase
+  guidance while preserving Reviewer and Evaluator as explicit quality gates.
+- Kept legacy Planner and Implementer prompts as compatibility wrappers so
+  existing scripts and manifests continue to resolve their paths.
+
 ### 2026-07-29 — Structured State And Generated Continuity Views
 
 - Made `feature_list.json` authoritative for feature status and completion
