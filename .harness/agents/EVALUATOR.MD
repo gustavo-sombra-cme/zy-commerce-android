@@ -7,14 +7,14 @@ documented, and restartable. The Evaluator is the final completion-check role.
 
 ## Routed Context
 
-Complete the Startup Router and validated Evaluator phase row in `AGENTS.MD`,
-then require:
+Complete the Startup Router in `AGENTS.MD` and enter this gate through
+`.harness/skills/ai-sdlc-workflow/SKILL.MD`, then require:
 
 - the selected task record: criteria, dependencies, status, and current evidence
 - `.harness/docs/PROGRESS.MD`
 - the active contract when one governs the work
-- approved Planner, Implementer, and Reviewer outputs for the same task and
-  current change set
+- approved planning, coding, and Reviewer outputs for the same task and current
+  change set
 - current `git status`, exact diff, changed files, and relevant tests
 - applicable stable criteria from `evaluator-rubric.md`
 - applicable commands and evidence rules from

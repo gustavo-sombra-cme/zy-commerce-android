@@ -23,35 +23,23 @@ not a list of files to load into context.
 
 1. Confirm the repository root and read this file.
 2. Inspect `git status --short` and `git log --oneline -5`.
-3. Treat the user's request as the requested phase; validate it against durable
-   state, required upstream artifacts, and explicit approvals.
+3. Treat the user's request as the requested lifecycle action; validate it
+   against durable state, required upstream artifacts, and explicit approvals.
 4. For feature work or resumption, read:
    - `.harness/docs/SESSION_HANDOFF.MD`
    - `.harness/docs/PROGRESS.MD`
    - `.harness/cycle_state.json`
    - only the selected feature and dependency records, preferably through
      `ruby scripts/harness-context.rb feature <ID>`
-5. Read only the validated phase row below. Do not read other role prompts.
+5. When working on a Task, Bug, User Story, Tech Story, feature, or harness
+   task, use `.harness/skills/ai-sdlc-workflow/SKILL.MD` to orchestrate
+   lifecycle context and gate progression.
 6. Before modifying files, run `bash scripts/verify-fast.sh` and reconcile the
    selected feature, dependencies, continuity files, runtime outputs, and
    worktree. Treat warnings or disagreement as blocking.
 
-A requested later phase does not bypass its prerequisites. If phase or
-approval state is unclear, do not guess.
-
-## Phase Routes
-
-| Phase | Required context | Add only when triggered |
-|---|---|---|
-| Planner | `.harness/agents/PLANNER.MD`; selected feature and dependencies; relevant code/module names | Product/story source when scope is unclear; architecture when making a technical choice; backend material when integration affects scope; testing/verification for non-standard proof. Define required evidence categories before approval. |
-| Implementer | `.harness/agents/IMPLEMENTER.MD`; approved plan or active contract; selected feature; affected source and nearby tests | Relevant architecture sections; testing strategy before changing tests; verification guide before running or recording checks; setup/backend guide on environment or integration need |
-| Reviewer | `.harness/agents/REVIEWER.MD`; approved plan; Implementer output; selected criteria; exact diff and changed files | Architecture, testing, reliability, security, product, or backend sections touched by the diff |
-| Evaluator | `.harness/agents/EVALUATOR.MD`; approved upstream outputs; active contract; selected feature; progress; exact diff; rubric; verification guide | Relevant testing and reliability sections; setup/backend material required by a check; closure files only after pass and human approval |
-| Harness maintenance | Workflow, manifest, cycle schema, affected prompts/templates/scripts, relevant reliability rules | Clean-state checklist for lifecycle changes; product or architecture only if their semantics change |
-| Question or diagnosis | Files directly implicated by the question or observed failure | Phase context only if the answer could change feature or lifecycle state |
-
-Role prompts may add phase-local inputs, but must not redefine the universal
-startup sequence or require unrelated source documents.
+A requested later lifecycle action does not bypass its prerequisites. If phase
+or approval state is unclear, do not guess.
 
 ## Source Router
 

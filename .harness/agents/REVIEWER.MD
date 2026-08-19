@@ -8,10 +8,11 @@ the Reviewer—makes the final completion decision.
 
 ## Routed Context
 
-Complete the Startup Router and validated Reviewer phase row in `AGENTS.MD`.
-Require the selected criteria and dependencies, approved plan or active
-contract, approved Implementer output for the same change set, exact diff,
-changed files, relevant adjacent implementation, and tests.
+Complete the Startup Router in `AGENTS.MD` and enter this gate through
+`.harness/skills/ai-sdlc-workflow/SKILL.MD`. Require the selected criteria and
+dependencies, approved planning/breakdown context or active contract, approved
+coding output for the same change set, exact diff, changed files, relevant
+adjacent implementation, and tests.
 
 Load additional authorities only through the `AGENTS.MD` Source Router when the
 diff creates a concrete review concern. Do not load the Evaluator prompt.

@@ -1,13 +1,19 @@
 # Agent Roles — ZY-Commerce Android
 
-This folder contains reusable role prompts for multi-agent Android feature work.
+This folder contains compatibility role prompts and quality-gate prompts for
+Android SDLC work.
 
-Use a single agent by default. Use the four-role flow when feature risk, ambiguity, code quality risk, or blast radius justifies role separation.
+Use `.harness/skills/ai-sdlc-workflow/SKILL.MD` as the main entry point for
+Task, Bug, User Story, Tech Story, feature, and harness-task lifecycle work. The
+skill owns context routing and the canonical Analysis, Planning, Breakdown,
+Coding, and Cleanup phase guidance.
 
 Roles:
 
-- `PLANNER.MD`: defines scope, constraints, dependencies, and verification intent before implementation.
-- `IMPLEMENTER.MD`: makes the scoped code and documentation changes.
+- `PLANNER.MD`: compatibility wrapper for
+  `.harness/skills/ai-sdlc-workflow/PLANNING.MD`.
+- `IMPLEMENTER.MD`: compatibility wrapper for
+  `.harness/skills/ai-sdlc-workflow/CODING.MD`.
 - `REVIEWER.MD`: reviews code quality, architecture practices, maintainability, and regression risk.
 - `EVALUATOR.MD`: checks scope completion, verification evidence, docs, and restartability before completion.
 
